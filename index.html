@@ -137,7 +137,7 @@ footer .cond{color:#fff !important}
 <div id="ayarv" style="display:none"><div class="panel">
 <h2 class="cond">Ayarlar</h2>
 <label>OpenAI API anahtarı</label><input id="key" type="password" placeholder="sk-..." autocomplete="off">
-<p class="note">Anahtar yalnızca bu cihazın tarayıcısında saklanır, sadece OpenAI'a gider. Prototip içindir: siteyi herkese açacaksan anahtar bir sunucuda saklanmalı.</p>
+<p class="note">İsteğe bağlı: boş bırakırsanız site kendi güvenli sunucusunu kullanır. Girerseniz anahtar yalnızca bu cihazın tarayıcısında saklanır.</p>
 <label>Model</label><input id="model" placeholder="gpt-5.6-terra">
 <p><button class="btn" style="margin-top:22px;width:220px" onclick="saveSet()"><span>Kaydet</span><span>+</span></button><span id="sok" class="ok"></span></p>
 <h2 class="cond" style="margin-top:60px">Bugünkü doluluk</h2><p class="note">Nesneler bu bilgiye göre ziyaretçiyi başka yere yönlendirir. (Bu cihazda saklanır.)</p><div id="live"></div>
@@ -228,9 +228,9 @@ KURALLAR:
 }
 async function ask(id, msgs){
  const key=ls.get('key',''); const model=ls.get('model','')||'gpt-5.6-terra';
- if(!key) return 'Önce sağ üstteki “Ayarlar”a girip OpenAI anahtarını yapıştırmanız gerekiyor.';
+ 
  const body={model,messages:[{role:'system',content:systemPrompt(id)},...msgs],max_completion_tokens:260,reasoning_effort:'low'};
- const call=b=>fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(b)});
+ const call=b=>key?fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(b)}):fetch('https://konusan-kemeralti.dorukmp.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:b.messages})});
  let r=await call(body); let j=await r.json();
  if(!r.ok && /reasoning/i.test(JSON.stringify(j))){delete body.reasoning_effort; r=await call(body); j=await r.json();}
  if(!r.ok){const m=(j.error&&j.error.message)||''; if(r.status==401) return 'Anahtar kabul edilmedi. Ayarlar\'dan kontrol eder misiniz?'; if(r.status==429) return 'OpenAI hesabında bakiye ya da kota sorunu görünüyor.'; return 'OpenAI hatası: '+m.slice(0,160);}
