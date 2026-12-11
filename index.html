@@ -305,7 +305,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
    try{
     me.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     if(V!==me){me.stream.getTracks().forEach(t=>t.stop());return}
-    const r=await fetch('https://konusan-kemeralti.dorukmp.workers.dev/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instructions:systemPrompt(id)+VOICE_RULES+VOICE_STYLE+VL[lang].rules,voice:VOICES[id]||'marin'})});
+    const r=await fetch('https://konusan-kemeralti.dorukmp.workers.dev/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instructions:systemPrompt(id)+VOICE_RULES+VOICE_STYLE+VL[lang].rules,voice:VOICES[id]||'marin',lang:lang})});
     if(!r.ok)throw new Error('session '+r.status);
     const j=await r.json(); const ek=j.value; if(!ek)throw new Error('anahtar yok');
     if(V!==me)return;
