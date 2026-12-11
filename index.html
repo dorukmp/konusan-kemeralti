@@ -279,7 +279,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
    const row=$('vrow');if(!row)return;row.dataset.s=st;const cl=V&&V.lang;
    [['tr','vb'],['en','vben']].forEach(([l,id])=>{const b=$(id);b.dataset.s=(st==='idle'||l===cl)?st:'idle';b.classList.toggle('off',st!=='idle'&&l!==cl);
     const act=(st!=='idle'&&l===cl);const t=act?VL[l][key||'wait']:VL[l].b;
-    b.innerHTML=(act&&st==='live'?'<i class="pulse"></i>':MIC)+'<span>'+t+'</span>'})
+    b.innerHTML=(act&&st==='live'?'<i class="pulse"></i>':MIC)+'<span'+(l==='en'?' lang="en"':'')+'>'+t+'</span>'})
   }
   function vstop(note){
    if(!V){return}
