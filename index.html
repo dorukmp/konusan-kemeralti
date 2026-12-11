@@ -126,6 +126,11 @@ footer .cond{color:#fff !important}
 .vb[data-s=live]{background:linear-gradient(135deg,#3f8f94,#2f7479);box-shadow:0 8px 22px rgba(47,116,121,.4)}
 .vb .pulse{width:12px;height:12px;border-radius:50%;background:#fff;animation:vp 1.2s infinite}
 @keyframes vp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+
+.vrow{display:flex;gap:10px;margin:0 auto 10px;width:calc(100% - 8vw);max-width:720px}
+.vrow .vb{flex:1;margin:0;width:auto;padding:14px 12px}
+.vb.off{display:none}
+#vben[data-s=idle]{background:#fffaf1;color:#7a3f22;border:1px solid #d9bf94;box-shadow:0 4px 14px rgba(70,40,15,.10)}
 </style></head><body>
 
 <div id="top" class="top"><a class="logo cond" onclick="go('')">Konuşan<br>Kemeraltı<i>— İZMİR —</i></a>
@@ -138,7 +143,7 @@ footer .cond{color:#fff !important}
 </div>
 
 <div id="chatv"><div class="chead"><a class="back" onclick="go('')">‹</a><img id="cav" class="cav" alt=""><div class="ctext"><small id="ctur"></small><h1 id="cad"></h1><span class="on">● çevrimiçi</span></div></div>
-<div id="log"></div><div id="chips"></div><button type="button" id="vb" class="vb" data-s="idle"></button><form id="f"><input id="t" autocomplete="off" placeholder="Bir şey sor..." maxlength="500"><button id="b">GÖNDER +</button></form></div>
+<div id="log"></div><div id="chips"></div><div id="vrow" class="vrow" data-s="idle"><button type="button" id="vb" class="vb"></button><button type="button" id="vben" class="vb"></button></div><form id="f"><input id="t" autocomplete="off" placeholder="Bir şey sor..." maxlength="500"><button id="b">GÖNDER +</button></form></div>
 
 <div id="ayarv" style="display:none"><div class="panel">
 <h2 class="cond">Ayarlar</h2>
@@ -268,31 +273,39 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
 
   /* sesli sohbet (OpenAI Realtime, WebRTC) */
   const VOICES={'kizlar-agasi-hani':'cedar','abacioglu-hani':'ash','balikli-kadin-heykeli':'marin','elhamra-sahnesi':'verse'};
-  const VOICE_RULES="\n\nSESLİ SOHBET: Şu an misafirle sesli konuşuyorsun. Cevabın en fazla 1-2 kısa cümle olsun, konuşma diline uygun; liste, madde, rakam yığını okuma. Misafir hangi dilde konuşursa (Türkçe ya da İngilizce) o dilde cevap ver. Uzun anlatmaya girme, misafir daha fazlasını isterse devam et. Anlaşılmayan ya da gürültülü bir ses duyarsan nazikçe tekrar etmesini iste.";
+  const VOICE_RULES="\n\nSESLİ SOHBET: Şu an misafirle sesli konuşuyorsun. Cevabın en fazla 1-2 kısa cümle olsun, konuşma diline uygun; liste, madde, rakam yığını okuma. Uzun anlatmaya girme, misafir daha fazlasını isterse devam et. Anlaşılmayan ya da gürültülü bir ses duyarsan nazikçe tekrar etmesini iste. Başka bir dile (Korece, Arapça vb.) kayma.";
+  const VOICE_STYLE="\n\nSES TARZI: Gerçek bir insan gibi doğal ve sıcak konuş; kitap okur gibi ya da robot gibi değil. Günlük konuşma ritmi kullan, cümleleri kısa tut, arada küçük duraklamalar yap, vurguyu söylediğin şeye göre değiştir. Türkçeyi aksansız, doğal İstanbul Türkçesiyle söyle. Her cümleyi aynı tonda bitirme.";
+  const VL={tr:{b:'Türkçe konuş',wait:'Bağlanıyor…',live:'Dinliyorum · bitirmek için dokunun',rules:"\n\nDİL: Misafir Türkçe konuşmayı seçti. Yalnızca Türkçe dinle ve yalnızca Türkçe cevap ver."},
+                en:{b:'Speak English',wait:'Connecting…',live:'Listening · tap to end',rules:"\n\nDİL: Misafir İngilizce konuşmayı seçti. Yalnızca İngilizce dinle ve yalnızca İngilizce cevap ver; arşivdeki Türkçe bilgileri doğal bir İngilizceyle anlat, yer adlarını (Kızlarağası Hanı gibi) olduğu gibi söyle."}};
   const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
   let V=null;
-  function vset(st,txt){const b=$('vb');if(!b)return;b.dataset.s=st;b.innerHTML=(st==='live'?'<i class="pulse"></i>':MIC)+'<span>'+txt+'</span>'}
+  function vset(st,key){
+   const row=$('vrow');if(!row)return;row.dataset.s=st;const cl=V&&V.lang;
+   [['tr','vb'],['en','vben']].forEach(([l,id])=>{const b=$(id);b.dataset.s=(st==='idle'||l===cl)?st:'idle';b.classList.toggle('off',st!=='idle'&&l!==cl);
+    const act=(st!=='idle'&&l===cl);const t=act?VL[l][key||'wait']:VL[l].b;
+    b.innerHTML=(act&&st==='live'?'<i class="pulse"></i>':MIC)+'<span>'+t+'</span>'})
+  }
   function vstop(note){
    if(!V){return}
    const v=V;V=null;clearTimeout(v.timer);
    try{v.dc&&v.dc.close()}catch(e){} try{v.pc&&v.pc.close()}catch(e){}
    try{v.stream&&v.stream.getTracks().forEach(t=>t.stop())}catch(e){}
    try{v.audio&&(v.audio.srcObject=null)}catch(e){}
-   vset('idle','Sesli konuş');
+   vset('idle');
    if(typeof note==='string'&&note){add('bot',note)}
   }
-  async function vstart(){
+  async function vstart(lang){
    if(V){vstop();return}
    const id=cur; if(!id||!SITES[id])return;
    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){add('bot','Bu tarayıcı sesli konuşmayı desteklemiyor, yazarak devam edebilirsiniz.');return}
    const audio=new Audio();audio.autoplay=true;audio.playsInline=true;
    try{audio.play().catch(()=>{})}catch(e){}
-   const me={audio:audio};V=me;
-   vset('wait','Bağlanıyor…');
+   const me={audio:audio,lang:lang};V=me;
+   vset('wait','wait');
    try{
     me.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     if(V!==me){me.stream.getTracks().forEach(t=>t.stop());return}
-    const r=await fetch('https://konusan-kemeralti.dorukmp.workers.dev/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instructions:systemPrompt(id)+VOICE_RULES,voice:VOICES[id]||'marin'})});
+    const r=await fetch('https://konusan-kemeralti.dorukmp.workers.dev/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instructions:systemPrompt(id)+VOICE_RULES+VOICE_STYLE+VL[lang].rules,voice:VOICES[id]||'marin'})});
     if(!r.ok)throw new Error('session '+r.status);
     const j=await r.json(); const ek=j.value; if(!ek)throw new Error('anahtar yok');
     if(V!==me)return;
@@ -302,9 +315,12 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
     const dc=pc.createDataChannel('oai-events'); me.dc=dc;
     let botBub=null;
     dc.onopen=()=>{
-     vset('live','Dinliyorum · bitirmek için dokunun');
-     dc.send(JSON.stringify({type:'response.create',response:{instructions:'Misafiri kendi ağzından kısaca karşıla; şu cümleyi söyle: "'+(SITES[id].ilk_soz||'Hoş geldiniz misafir.')+'" Sonra sus ve misafiri dinle.'}}));
-     me.timer=setTimeout(()=>vstop('Sesli sohbet süresi doldu; yazarak ya da yeniden dokunarak devam edebilirsiniz.'),240000);
+     vset('live','live');
+     dc.send(JSON.stringify({type:'session.update',session:{type:'realtime',audio:{input:{transcription:{model:'gpt-4o-mini-transcribe',language:lang}},output:{speed:0.95}}}}));
+     const ilk=SITES[id].ilk_soz||'Hoş geldiniz misafir.';
+     const gi=lang==='en'?'Welcome the guest briefly in English, in your own voice, with the same meaning as this Turkish line: "'+ilk+'" Then stay quiet and listen.':'Misafiri kendi ağzından kısaca karşıla; şu cümleyi söyle: "'+ilk+'" Sonra sus ve misafiri dinle.';
+     dc.send(JSON.stringify({type:'response.create',response:{instructions:gi}}));
+     me.timer=setTimeout(()=>vstop(lang==='en'?'The voice chat time is up. You can keep typing or tap again.':'Sesli sohbet süresi doldu; yazarak ya da yeniden dokunarak devam edebilirsiniz.'),240000);
     };
     dc.onmessage=e=>{
      let ev;try{ev=JSON.parse(e.data)}catch(x){return}
@@ -330,7 +346,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
   addEventListener('hashchange',()=>vstop());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)vstop()});
   window.addEventListener('pagehide',()=>vstop());
-  $('vb').onclick=vstart; vset('idle','Sesli konuş');
+  $('vb').onclick=()=>vstart('tr'); $('vben').onclick=()=>vstart('en'); vset('idle');
 
   function updTop(){const home=!location.hash.replace(/^#\/?/,'');$('top').classList.toggle('hero',home&&scrollY<80)}
 addEventListener('scroll',updTop);addEventListener('hashchange',()=>{route();updTop()});route();updTop();
