@@ -89,7 +89,7 @@ body[data-r=s] #bar{display:none}
 #home{min-height:100svh;padding-left:var(--bar)}
 #authv,#ayarv{margin-left:var(--bar);padding-top:3.5rem!important}
 /* hero */
-.hero2{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#1F1410;--L:polygon(0 0,31% 0,56% 100%,0 100%);--M:polygon(31% 0,50% 0,75% 100%,56% 100%);--R:polygon(50% 0,100% 0,100% 100%,75% 100%);--F:polygon(0 0,100% 0,100% 100%,0 100%)}
+.hero2{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden;background:#1F1410;--L:polygon(0 0,31% 0,56% 100%,0 100%);--M:polygon(31% 0,50% 0,75% 100%,56% 100%);--R:polygon(50% 0,100% 0,100% 100%,75% 100%);--F:polygon(0 0,100% 0,100% 100%,0 100%)}
 .h2-L,.h2-R,.h2-M{position:absolute;inset:0;transition:transform .95s cubic-bezier(.7,0,.2,1)}
 .h2-M{transition:transform .95s cubic-bezier(.7,0,.2,1)}
 .hero2.open .h2-M{transition:clip-path 1.1s cubic-bezier(.65,0,.2,1)}
@@ -102,7 +102,6 @@ body[data-r=s] #bar{display:none}
 .hero2.open .h2-L{transform:translateX(-105%)}
 .hero2.open .h2-R{transform:translateX(105%)}
 .hero2.open .h2-M{clip-path:var(--F)}
-.hero2.open #hv{opacity:0}
 .hero2.open #hv2{opacity:1;pointer-events:auto}
 .tl{position:absolute;inset:0;pointer-events:none;transition:opacity .45s}
 .tl-L{clip-path:var(--L);color:#FF5400}
@@ -156,6 +155,11 @@ body[data-r=s] #bar{display:none}
 @media(prefers-reduced-motion:reduce){#ld{transition:opacity .3s}#ld.out{transform:none;opacity:0;pointer-events:none}}
 #hv{filter:grayscale(calc(1 - var(--c,0))) contrast(calc(1.12 - .12*var(--c,0))) brightness(calc(.92 + .08*var(--c,0)));transition:opacity .4s}
 .hero2.open #hv{filter:none}
+
+#htrack{height:260svh;position:relative}
+.hero2.fast.open .h2-M{transition-duration:.5s}
+.hero2.fast.open .h2-L,.hero2.fast.open .h2-R{transition-duration:.5s}
+@media(max-width:760px){.hero2{touch-action:pan-y}}
 </style>
 </head>
 <body class="bg-paper font-body text-brown antialiased">
@@ -187,20 +191,20 @@ body[data-r=s] #bar{display:none}
 </nav>
 
 <div id="home">
-  <section id="hero2" class="hero2">
+  <div id="htrack"><section id="hero2" class="hero2">
   <div class="h2-L"></div>
   <div class="h2-R"></div>
   <div class="h2-M" id="h2M">
     <video id="hv" src="hero-loop.mp4" poster="hero-poster.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
-    <video id="hv2" src="kullanim.mp4" poster="poster.jpg" playsinline preload="none" controls></video>
+    
   </div>
   <div class="tl tl-L"><h1 class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</h1><p class="hsub">Hanlar, heykeller, sahneler. Hepsinin söyleyecek bir sözü var.</p></div>
   <div class="tl tl-M" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</div></div>
   <div class="tl tl-R" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</div></div>
-  <button type="button" id="h2play" class="h2-play" onclick="heroOpen()" aria-label="Kullanım videosunu oynat"><svg class="ic"><use href="#ic-play"/></svg><span>Oynat</span></button>
+  <button type="button" id="h2play" class="h2-play" onclick="heroOpen(true)" aria-label="Videoyu oynat"><svg class="ic"><use href="#ic-play"/></svg><span>Oynat</span></button>
   <button type="button" id="h2x" class="h2-x" onclick="heroClose()" aria-label="Videoyu kapat"><svg class="ic"><use href="#ic-close"/></svg></button>
   <time id="clk" class="h2-clk"></time>
-</section>
+</section></div>
 
   <section id="nasil" class="bg-paper px-4 py-14 sm:px-6 sm:py-20">
     <div class="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-14">
@@ -570,8 +574,8 @@ accSeed().then(accUI);
 /* ===== BAR + HERO ===== */
 function barToggle(){const b=$('bar'),o=!b.classList.contains('open');b.classList.toggle('open',o);$('b-tg').setAttribute('aria-expanded',o);$('b-tg').setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç')}
 function barClose(){const b=$('bar');if(b&&b.classList.contains('open'))barToggle()}
-function heroOpen(){const h=$('hero2');h.classList.add('open');const v=$('hv2');try{v.currentTime=0;v.muted=false;v.play().catch(()=>{})}catch(e){}}
-function heroClose(){const h=$('hero2');if(!h||!h.classList.contains('open'))return;h.classList.remove('open');try{$('hv2').pause()}catch(e){}}
+function heroOpen(fast,bySc){const h=$('hero2');h.classList.toggle('fast',!!fast);h.classList.add('open');h._sc=!!bySc;try{$('hv').play().catch(()=>{})}catch(e){}}
+function heroClose(){const h=$('hero2');if(!h||!h.classList.contains('open'))return;h.classList.remove('open');window._hlock=true;if(scrollY>40)scrollTo({top:0,behavior:'smooth'})}
 addEventListener('keydown',e=>{if(e.key==='Escape'){heroClose();barClose()}});
 function clk(){const e=$('clk');if(e)e.textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).format(new Date())+' İZMİR'}
 clk();setInterval(clk,20000);
@@ -582,7 +586,7 @@ clk();setInterval(clk,20000);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const play=document.getElementById('h2play');
   const mob=()=>innerWidth<=760;
-  let w=0,tw=0,tx=0,ty=0,cx=0,cy=0,inside=false,raf=0,last=0,first=true,sx=0,sy=0,moved=0,down=false,tapIn=false;
+  let stw=0,w=0,tw=0,tx=0,ty=0,cx=0,cy=0,inside=false,raf=0,last=0,first=true,sx=0,sy=0,moved=0,down=false,tapIn=false;
   const TAU_W=reduce?1:480, TAU_P=reduce?1:140;
   function vars(){
     h.style.setProperty('--c',Math.min(1,w/(mob()?26:14)).toFixed(3));
@@ -600,12 +604,12 @@ clk();setInterval(clk,20000);
   }
   function tick(t){
     raf=0;const dt=Math.min(64,last?t-last:16);last=t;
-    w+=(tw-w)*(1-Math.exp(-dt/TAU_W));
+    const T=Math.max(tw,stw);w+=(T-w)*(1-Math.exp(-dt/TAU_W));
     cx+=(tx-cx)*(1-Math.exp(-dt/TAU_P));cy+=(ty-cy)*(1-Math.exp(-dt/TAU_P));
-    if(Math.abs(tw-w)<.01)w=tw;
+    if(Math.abs(T-w)<.01)w=T;
     vars();
     if(play&&!mob()){play.style.left=cx+'px';play.style.top=cy+'px'}
-    if(w!==tw||(!mob()&&(Math.abs(tx-cx)>.4||Math.abs(ty-cy)>.4)))raf=requestAnimationFrame(tick);else last=0;
+    if(w!==T||(!mob()&&(Math.abs(tx-cx)>.4||Math.abs(ty-cy)>.4)))raf=requestAnimationFrame(tick);else last=0;
   }
   function kick(){if(!raf)raf=requestAnimationFrame(tick)}
   function smooth(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
@@ -626,8 +630,6 @@ clk();setInterval(clk,20000);
       /* mobil: parmak bandın ortasına yaklaştıkça açılır, uzaklaştıkça kapanır */
       const y=(e.clientY-r.top)/r.height*100;
       moved=Math.max(moved,Math.abs(e.clientY-sy)+Math.abs(e.clientX-sx));
-      tw=smooth(1-Math.max(0,Math.abs(y-48)-10)/42)*26;
-      kick();
     }
   });
   h.addEventListener('pointerdown',e=>{
@@ -635,18 +637,30 @@ clk();setInterval(clk,20000);
     down=true;moved=0;sx=e.clientX;sy=e.clientY;
     const r=h.getBoundingClientRect();const y=(e.clientY-r.top)/r.height*100;
     tapIn=y>34&&y<62;
-    try{h.setPointerCapture(e.pointerId)}catch(_){}
-    tw=Math.max(tw,smooth(1-Math.max(0,Math.abs(y-48)-10)/42)*26);kick();
   });
   function up(e){
     if(e.pointerType==='mouse'||!down)return;down=false;
-    if(moved<10&&tapIn&&!h.classList.contains('open')){heroOpen()}
+    if(moved<10&&tapIn&&!h.classList.contains('open')){heroOpen(true)}
     tw=0;kick();
   }
   h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
   h.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){tw=0;inside=false;h.classList.remove('near');kick()}});
-  h.addEventListener('click',e=>{if(!mob()&&inside&&!h.classList.contains('open')&&!e.target.closest('#h2x'))heroOpen()});
-  addEventListener('resize',()=>{w=tw=0;vars()});
+  h.addEventListener('click',e=>{if(!mob()&&inside&&!h.classList.contains('open')&&!e.target.closest('#h2x'))heroOpen(true)});
+  const trk=document.getElementById('htrack');
+  function onScroll(){
+    if(!trk||trk.offsetParent===null)return;
+    const span=trk.offsetHeight-innerHeight;if(span<=0)return;
+    const p=Math.max(0,Math.min(1,scrollY/span));
+    if(window._hlock){if(p<.08)window._hlock=false;return}
+    if(!h.classList.contains('open')||h._sc){
+      stw=smooth(p/.5)*(mob()?26:14);
+      if(p>.62&&!h.classList.contains('open'))heroOpen(false,true);
+      else if(p<.5&&h.classList.contains('open')&&h._sc)h.classList.remove('open');
+    }
+    kick();
+  }
+  addEventListener('scroll',onScroll,{passive:true});
+  addEventListener('resize',()=>{w=tw=stw=0;vars();onScroll()});
 })();
 /* görünümler */
 let cur=null,msgs=[];
@@ -656,7 +670,8 @@ function route(){
  const PG={'':['hero2'],nesneler:['dene','foot'],gorev:['gorev','foot'],nasil:['nasil','foot']};
  document.body.dataset.r=a||'';
  $('home').style.display=(a in PG)?'block':'none';
- if(a in PG){['hero2','dene','gorev','nasil','foot'].forEach(i=>{const e=$(i);if(e)e.style.display=PG[a].includes(i)?'':'none'});heroClose()}
+ if($('htrack'))$('htrack').style.display=(a==='')?'':'none';
+ if(a in PG){['hero2','dene','gorev','nasil','foot'].forEach(i=>{const e=$(i);if(e)e.style.display=PG[a].includes(i)?'':'none'});window._hlock=false;{const h=$('hero2');if(h)h.classList.remove('open')}}
  document.querySelectorAll('#bar .bi[data-r]').forEach(x=>{x.dataset.r===(a||'')?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
  barClose(); window.scrollTo(0,0); $('chatv').style.display=a==='s'?'flex':'none'; $('ayarv').style.display=a==='ayar'?'block':'none';$('authv').style.display=a==='giris'?'block':'none';
  if(a==='s'&&SITES[b]){cur=b;msgs=[];$('log').innerHTML='';$('ctur').textContent='/ Kemeraltı · '+SITES[b].tur+' /';$('cad').textContent=SITES[b].ad;$('cav').src=PHOTOS[b]||'';$('chips').innerHTML=['Şu an kalabalık mı?','Sizi kim yaptırdı?','Yakında nereye gidebilirim?'].map(t=>`<button type="button" onclick="$('t').value=this.textContent;$('f').requestSubmit()">${t}</button>`).join('');
