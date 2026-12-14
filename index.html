@@ -104,7 +104,7 @@ body[data-r=s] #bar{display:none}
 .tl-M{clip-path:var(--M);color:#F6EEDD}
 .tl-R{clip-path:var(--R);color:#1a110b}
 .hero2.open .tl{opacity:0}
-.ht{position:absolute;left:clamp(16px,3.2vw,56px);top:clamp(24px,7svh,80px);margin:0;font:700 clamp(2.6rem,min(8.6vw,19svh),9.5rem)/.92 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap}
+.ht{position:absolute;left:clamp(16px,3.2vw,56px);top:clamp(24px,7svh,80px);margin:0;font:700 clamp(2.2rem,min(6.4vw,17svh),7rem)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap}
 .tl-M .ht,.tl-R .ht{position:absolute}
 .hsub{position:absolute;left:clamp(16px,3.2vw,56px);bottom:clamp(24px,6svh,64px);margin:0;max-width:min(26rem,34vw);font:500 clamp(1.05rem,1.6vw,1.5rem)/1.3 Barlow,sans-serif;color:#E9D9BE}
 .h2-play{position:absolute;z-index:5;left:56%;top:64%;transform:translate(-50%,-50%) scale(.85);width:104px;height:104px;border-radius:50%;border:0;background:#FF8A3D;color:#2A1D14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;opacity:0;transition:opacity .25s,transform .25s,background-color .15s}
@@ -166,9 +166,9 @@ body[data-r=s] #bar{display:none}
     <video id="hv" src="hero-loop.mp4" poster="hero-poster.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
     <video id="hv2" src="kullanim.mp4" poster="poster.jpg" playsinline preload="none" controls></video>
   </div>
-  <div class="tl tl-L"><h1 class="ht">Kemeraltı'nı <span>asıl</span> <br>sahiplerinden <br>dinlemeye hazır mısın?</h1><p class="hsub">Hanlar, heykeller, sahneler. Hepsinin söyleyecek bir sözü var.</p></div>
-  <div class="tl tl-M" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> <br>sahiplerinden <br>dinlemeye hazır mısın?</div></div>
-  <div class="tl tl-R" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> <br>sahiplerinden <br>dinlemeye hazır mısın?</div></div>
+  <div class="tl tl-L"><h1 class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</h1><p class="hsub">Hanlar, heykeller, sahneler. Hepsinin söyleyecek bir sözü var.</p></div>
+  <div class="tl tl-M" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</div></div>
+  <div class="tl tl-R" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</div></div>
   <button type="button" id="h2play" class="h2-play" onclick="heroOpen()" aria-label="Kullanım videosunu oynat"><svg class="ic"><use href="#ic-play"/></svg><span>Oynat</span></button>
   <button type="button" id="h2x" class="h2-x" onclick="heroClose()" aria-label="Videoyu kapat"><svg class="ic"><use href="#ic-close"/></svg></button>
   <time id="clk" class="h2-clk"></time>
