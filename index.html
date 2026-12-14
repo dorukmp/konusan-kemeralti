@@ -591,10 +591,10 @@ clk();setInterval(clk,20000);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const play=document.getElementById('h2play');
   const mob=()=>innerWidth<=760;
-  let stw=0,w=0,tw=0,tx=0,ty=0,cx=0,cy=0,inside=false,raf=0,last=0,first=true,sx=0,sy=0,moved=0,down=false,tapIn=false;
-  const TAU_W=reduce?1:620, TAU_P=reduce?1:140;
+  let stw=0,w1=0,w=0,tw=0,tx=0,ty=0,cx=0,cy=0,inside=false,raf=0,last=0,first=true,sx=0,sy=0,moved=0,down=false,tapIn=false;
+  const TAU_W=reduce?1:520, TAU_P=reduce?1:140;
   function vars(){
-    h.style.setProperty('--c',Math.min(1,w/(mob()?26:14)).toFixed(3));
+    h.style.setProperty('--c',Math.min(1,w/(mob()?12:6)).toFixed(3));
     if(mob()){
       const a=Math.max(0,34-w),b=Math.max(0,38-w*.9),c=Math.min(100,58+w*.9),d=Math.min(100,62+w);
       h.style.setProperty('--R','polygon(0 0,100% 0,100% '+b+'%,0 '+a+'%)');
@@ -609,9 +609,9 @@ clk();setInterval(clk,20000);
   }
   function tick(t){
     raf=0;const dt=Math.min(64,last?t-last:16);last=t;
-    const T=Math.max(tw,stw);w+=(T-w)*(1-Math.exp(-dt/TAU_W));
+    const T=Math.max(tw,stw);w1+=(T-w1)*(1-Math.exp(-dt/TAU_W));w+=(w1-w)*(1-Math.exp(-dt/TAU_W));
     cx+=(tx-cx)*(1-Math.exp(-dt/TAU_P));cy+=(ty-cy)*(1-Math.exp(-dt/TAU_P));
-    if(Math.abs(T-w)<.01)w=T;
+    if(Math.abs(T-w)<.01&&Math.abs(T-w1)<.01){w=w1=T}
     vars();
     if(play&&!mob()){play.style.left=cx+'px';play.style.top=cy+'px'}
     if(w!==T||(!mob()&&(Math.abs(tx-cx)>.4||Math.abs(ty-cy)>.4)))raf=requestAnimationFrame(tick);else last=0;
@@ -625,7 +625,7 @@ clk();setInterval(clk,20000);
     if(e.pointerType==='mouse'&&!mob()){
       const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
       const dist=Math.abs(x-(40.5+25*y/100));
-      tw=smooth(1-Math.max(0,dist-9.5)/55)*14;
+      tw=smooth(1-Math.max(0,dist-9.5)/55)*6;
       inside=dist<=9.5+w;
       h.classList.toggle('near',inside);
       tx=e.clientX-r.left;ty=e.clientY-r.top;
@@ -658,14 +658,14 @@ clk();setInterval(clk,20000);
     const p=Math.max(0,Math.min(1,scrollY/span));
     if(window._hlock){if(p<.08)window._hlock=false;return}
     if(!h.classList.contains('open')||h._sc){
-      stw=smooth(p/.5)*(mob()?26:14);
+      stw=smooth(p/.5)*(mob()?12:6);
       if(p>.62&&!h.classList.contains('open'))heroOpen(false,true);
       else if(p<.5&&h.classList.contains('open')&&h._sc)h.classList.remove('open');
     }
     kick();
   }
   addEventListener('scroll',onScroll,{passive:true});
-  addEventListener('resize',()=>{w=tw=stw=0;vars();onScroll()});
+  addEventListener('resize',()=>{w=w1=tw=stw=0;vars();onScroll()});
 })();
 /* görünümler */
 let cur=null,msgs=[];
