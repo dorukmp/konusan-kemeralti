@@ -145,9 +145,19 @@ body[data-r=s] #bar{display:none}
 .hero2.near:hover .h2-play,.h2-play:focus-visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media (hover:none){.hero2:hover .h2-play{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .h2-play{transition:opacity .2s,transform .2s,background-color .15s}
+
+#ld{position:fixed;inset:0;z-index:9999;background:#1F1410;color:#F8EEE8;transition:transform 1s cubic-bezier(.77,0,.18,1);will-change:transform}
+#ld.out{transform:translateY(-101%)}
+#ldo{position:absolute;inset:0;background-color:#FF5400;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='70'%3E%3Cpath d='M8 0L30 35L8 70' fill='none' stroke='%23E04A00' stroke-width='1.6'/%3E%3C/svg%3E");clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%)}
+.ld-t{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font:700 clamp(3rem,9vw,8rem)/.88 "Barlow Condensed",sans-serif;text-transform:uppercase;text-align:center;letter-spacing:-.005em}
+.ld-l,.ld-p{position:absolute;top:50%;margin-top:-.7em;font:500 1rem/1.4 Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.ld-l{left:clamp(16px,2vw,40px)}.ld-p{right:clamp(16px,2vw,40px)}
+@media(max-width:640px){.ld-t{font-size:clamp(2.6rem,15vw,5rem)}.ld-l,.ld-p{top:auto;bottom:clamp(24px,5svh,48px);margin:0}}
+@media(prefers-reduced-motion:reduce){#ld{transition:opacity .3s}#ld.out{transform:none;opacity:0;pointer-events:none}}
 </style>
 </head>
 <body class="bg-paper font-body text-brown antialiased">
+<div id="ld" role="status" aria-live="polite" aria-label="Yükleniyor"><div id="ldo"></div><div class="ld-t"><span>Konuşan</span><span>Kemeraltı</span></div><div class="ld-l">Yükleniyor</div><div class="ld-p" id="ldp">0%</div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></symbol>
@@ -746,5 +756,20 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
 
   function updTop(){}
 addEventListener('scroll',updTop);addEventListener('hashchange',()=>{route();updTop()});route();updTop();
+
+;(function(){var ld=document.getElementById('ld');if(!ld)return;var o=document.getElementById('ldo'),pe=document.getElementById('ldp');
+document.documentElement.style.overflow='hidden';
+var loaded=document.readyState==='complete',t0=performance.now(),MIN=2600,v=0,done=false;
+if(!loaded)addEventListener('load',function(){loaded=true});
+var ph=Math.random()*10;
+function frame(now){var el=now-t0,target=Math.min(el/MIN,1);if(!loaded)target=Math.min(target,.9);
+v+=(target-v)*.08;if(target>=1&&v>.995)v=1;
+var pct=Math.round(v*100);pe.textContent=pct+'%';
+var top=100-v*112,pts=['0 100%'],N=24;
+for(var i=0;i<=N;i++){var x=i/N,n=Math.sin(x*7+now/500+ph)*3+Math.sin(x*17-now/330)*1.6+Math.sin(x*3+now/900)*2;pts.push((x*100).toFixed(1)+'% '+(top+n*(1-v*.6)).toFixed(2)+'%')}
+pts.push('100% 100%');o.style.clipPath='polygon('+pts.join(',')+')';
+if(v>=1&&!done){done=true;setTimeout(function(){ld.classList.add('out');document.documentElement.style.overflow='';setTimeout(function(){ld.remove()},1100)},350);return}
+if(!done)requestAnimationFrame(frame)}
+requestAnimationFrame(frame)})();
 </script>
 </body></html>
