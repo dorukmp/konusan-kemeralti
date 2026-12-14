@@ -71,7 +71,7 @@ body{--bar:64px}
 #bar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:var(--bar);background:#FF5400;color:#1F1410;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;box-shadow:2px 0 0 #1F1410}
 body[data-r=s] #bar{display:none}
 .b-logo{display:flex;align-items:center;gap:12px;height:64px;padding:0 calc((var(--bar) - 30px)/2);text-decoration:none;color:#1F1410;white-space:nowrap}
-.b-mk{flex:none;display:grid;place-items:center;width:30px;height:30px;background:#1F1410;color:#FF5400;font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.b-mk{flex:none;width:32px;height:auto;fill:#1F1410;display:block}
 .b-brand{opacity:0;transform:translateX(-10px);transition:opacity .25s,transform .25s;font:700 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em}
 .b-list{display:flex;flex-direction:column;margin-top:10px}
 .b-end{margin-top:auto;margin-bottom:12px}
@@ -214,7 +214,7 @@ body[data-r=s] #bar{display:none}
 <symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 </defs></svg>
 <nav id="bar" aria-label="Ana menü">
-  <a href="#/" class="b-logo" aria-label="Konuşan Kemeraltı, anasayfa"><span class="b-mk">KK</span></a>
+  <a href="#/" class="b-logo" aria-label="Konuşan Kemeraltı, anasayfa"><svg class="b-mk" viewBox="40 16 176 216" aria-hidden="true"><path fill-rule="evenodd" d="M40 104A88 88 0 0 1 216 104L216 184L152 184L104 232L112 184L40 184Z M92 160L92 120A36 36 0 0 1 164 120L164 160Z"/></svg></a>
   <button type="button" id="b-tg" class="bi" onclick="barToggle()" aria-expanded="false" aria-controls="mnu" aria-label="Menüyü aç"><svg class="ic"><use href="#ic-menu"/></svg></button>
   <div class="b-list b-end">
     <a href="#/ayar" class="bi" data-r="ayar" title="Ayarlar" aria-label="Ayarlar"><svg class="ic"><use href="#ic-gear"/></svg></a>
