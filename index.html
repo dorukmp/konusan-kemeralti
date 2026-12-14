@@ -226,6 +226,8 @@ body[data-r=s] #bar{display:none}
 .ob-img{flex:1 1 48%;min-width:0;background-size:cover;background-position:center;filter:grayscale(.6) brightness(.9);transition:filter .8s ease}
 .ob-card:hover .ob-img{filter:none}
 @media(max-width:560px){.ob-card{flex-direction:column-reverse}.ob-img{min-height:180px;flex:none}.ob-info{padding-bottom:50px}}
+@media(min-width:761px){#mnu .mw{white-space:nowrap}}
+@media(min-width:761px){.mn-nav a{font-size:clamp(44px,min(12.6vh,6.4vw),138px)}}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20width%3D%27256%27%20height%3D%27256%27%20rx%3D%2752%27%20fill%3D%27%23FF5400%27/%3E%3Cpath%20fill%3D%27%23F8EEE8%27%20fill-rule%3D%27evenodd%27%20transform%3D%27translate%2849%2031%29%20scale%28.9%29%20translate%28-40%20-16%29%27%20d%3D%27M40%20104A88%2088%200%200%201%20216%20104L216%20184L152%20184L104%20232L112%20184L40%20184Z%20M92%20160L92%20120A36%2036%200%200%201%20164%20120L164%20160Z%27/%3E%3C/svg%3E">
 </head>
@@ -254,14 +256,14 @@ body[data-r=s] #bar{display:none}
   <div class="mn-L">
     <nav class="mn-nav" aria-label="Sayfalar">
       <a href="#/" data-r="" style="--i:0"><span class="mw">Anasayfa</span></a>
-      <a href="#/nesneler" data-r="nesneler" style="--i:1"><span class="mw">Çarşı sakinleri</span></a>
+      <a href="#/nasil" data-r="nasil" style="--i:1"><span class="mw">Nasıl çalışır</span></a>
       <a href="#/gorev" data-r="gorev" style="--i:2"><span class="mw">Ayak işleri</span></a>
-      <a href="#/nasil" data-r="nasil" style="--i:3"><span class="mw">Nasıl çalışır</span></a>
+      <a href="#/nesneler" data-r="nesneler" style="--i:3"><span class="mw">Mahalleli</span></a>
       <a id="navacc" href="#/giris" data-r="giris" style="--i:4"><span class="mw">Giriş</span></a>
     </nav>
     <p class="mn-tag">Hanlar, heykeller, sahneler.</p>
   </div>
-  <div class="mn-R" id="mnR" aria-label="Çarşı sakinleri"></div>
+  <div class="mn-R" id="mnR" aria-label="Mahalleli"></div>
 </div>
 
 <div id="home">
@@ -285,7 +287,7 @@ body[data-r=s] #bar{display:none}
       <div>
         <p class="font-display text-base font-semibold uppercase tracking-[.28em] text-or-lo">Nasıl çalışır?</p>
         <h2 class="mt-2 font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight text-brown sm:text-6xl">45 saniyede öğren</h2>
-        <p class="mt-4 max-w-md text-lg leading-relaxed text-mute">Plakadaki QR'ı okut, bir çarşı sakiniyle konuş, bir ayak işi al ve kahve kartına bir adım yaklaş. Videoda hepsi var.</p>
+        <p class="mt-4 max-w-md text-lg leading-relaxed text-mute">Plakadaki QR'ı okut, bir mahalleliyle konuş, bir ayak işi al ve kahve kartına bir adım yaklaş. Videoda hepsi var.</p>
       </div>
       <video id="tut" class="mx-auto w-full max-w-[300px] border-2 border-brown bg-night" controls playsinline preload="metadata" poster="poster.jpg" src="kullanim.mp4">Tarayıcın videoyu desteklemiyor.</video>
     </div>
@@ -294,8 +296,8 @@ body[data-r=s] #bar{display:none}
   <section id="gorev" class="border-b-2 border-brown bg-paper2">
     <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <p class="mb-3 font-display text-base font-semibold uppercase tracking-[.28em] text-or-lo">Kemeraltı ayak işleri</p>
-      <h2 class="max-w-3xl font-display text-4xl font-bold uppercase leading-[.95] text-brown sm:text-6xl">Çarşı sakinlerine <span class="text-or-lo">ayak işi yap,</span> kahve kartı kazan</h2>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-mute">Bir çarşı sakini sana görev verir: "Şuraya git, şunu söyle." Gidip karşı tarafa sözü ilettiğinde görev tamamlanır. Farklı günlerde 10 ayak işi bitir, belediye mekânlarında geçerli kahve kartı senin olsun.</p>
+      <h2 class="max-w-3xl font-display text-4xl font-bold uppercase leading-[.95] text-brown sm:text-6xl">Mahallelilere <span class="text-or-lo">ayak işi yap,</span> kahve kartı kazan</h2>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-mute">Bir mahalleli sana görev verir: "Şuraya git, şunu söyle." Gidip karşı tarafa sözü ilettiğinde görev tamamlanır. Farklı günlerde 10 ayak işi bitir, belediye mekânlarında geçerli kahve kartı senin olsun.</p>
       <div class="mt-8 flex flex-wrap items-center gap-2" id="gboxes"></div>
       <div class="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-1 font-display text-xl font-semibold uppercase tracking-[.14em] text-brown"><span id="gcount">0 / 10</span><span id="gnote" class="text-base normal-case tracking-normal text-mute"></span></div>
       <p id="gwho" class="mt-2 text-sm font-semibold text-mute"></p>
@@ -305,8 +307,8 @@ body[data-r=s] #bar{display:none}
 
   <section id="dene" class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
     <div class="mb-10 flex items-end justify-between gap-6 border-b-2 border-brown pb-5">
-      <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-brown sm:text-6xl">Çarşı <span class="text-or-lo">sakinleri</span></h2>
-      <span class="hidden shrink-0 font-display text-xl font-semibold uppercase tracking-[.2em] text-mute sm:block" id="ncnt">04 sakin</span>
+      <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-brown sm:text-6xl"><span class="text-or-lo">Mahalleli</span></h2>
+      <span class="hidden shrink-0 font-display text-xl font-semibold uppercase tracking-[.2em] text-mute sm:block" id="ncnt">04 mahalleli</span>
     </div>
     <div id="objs" class="grid gap-3 sm:grid-cols-2"></div>
   </section>
@@ -314,7 +316,7 @@ body[data-r=s] #bar{display:none}
   <footer id="foot" class="border-t-4 border-or bg-paper2 px-4 py-12 text-brown sm:px-6">
     <div class="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-3"><span class="h-4 w-4 bg-or" aria-hidden="true"></span><span class="font-display text-xl font-bold uppercase tracking-[.08em]">Konuşan Kemeraltı</span></div>
-      <p class="max-w-xl text-sm leading-relaxed text-mute">Prototip · Çarşı sakinlerinin cevapları yapay zekâ ile üretilir ve doğrulanmış arşive dayanır.</p>
+      <p class="max-w-xl text-sm leading-relaxed text-mute">Prototip · Mahallelinin cevapları yapay zekâ ile üretilir ve doğrulanmış arşive dayanır.</p>
     </div>
   </footer>
 </div>
@@ -402,7 +404,7 @@ body[data-r=s] #bar{display:none}
     <p class="mt-5"><label class="!m-0 flex items-center gap-3 !text-base !normal-case !tracking-normal" style="font:500 16px/1.4 Barlow,sans-serif;color:var(--brown)"><input id="qt" type="checkbox" onchange="qSetTest(this)" style="width:22px;height:22px">Günde birden fazla ayak işi yapılabilsin</label></p>
     <p class="mt-5"><button class="btn" onclick="qReset()">Görevleri sıfırla</button><span id="qok" class="ok"></span></p>
     <h2 class="mt-16 border-t-2 border-brown pt-10 font-display text-4xl font-bold uppercase tracking-wide">Bugünkü doluluk</h2>
-    <p class="note">Çarşı sakinleri bu bilgiye göre ziyaretçiyi başka yere yönlendirir. (Bu cihazda saklanır.)</p>
+    <p class="note">Mahalleli bu bilgiye göre ziyaretçiyi başka yere yönlendirir. (Bu cihazda saklanır.)</p>
     <div id="live"></div>
     <p class="mt-6"><button class="btn" onclick="saveLive()">Doluluğu kaydet</button><span id="lok" class="ok"></span></p>
   </div>
@@ -777,7 +779,7 @@ function route(){
 function saveSet(){ls.set('key',$('key').value.trim());ls.set('model',$('model').value.trim());$('sok').textContent='Kaydedildi ✓';setTimeout(()=>$('sok').textContent='',2000)}
 function renderLive(){const L=ls.get('live',{});$('live').innerHTML=Object.entries(SITES).map(([id,s])=>`<label>${s.ad}</label><select data-id="${id}"><option value="">Bilinmiyor</option>${Object.entries(CROWD).map(([k,v])=>`<option value="${k}" ${L[id]&&L[id].doluluk===k?'selected':''}>${v}</option>`).join('')}</select><input data-n="${id}" placeholder="Not (örn. bugün düğün var)" value="${(L[id]&&L[id].not)||''}" style="margin-top:6px">`).join('')}
 function saveLive(){const L={};document.querySelectorAll('select[data-id]').forEach(s=>{if(s.value){const id=s.dataset.id;L[id]={doluluk:s.value,not:document.querySelector(`input[data-n="${id}"]`).value.trim().slice(0,200)}}});ls.set('live',L);$('lok').textContent='Kaydedildi ✓';setTimeout(()=>$('lok').textContent='',2000)}
-{const n=document.getElementById('ncnt');if(n)n.textContent=String(Object.keys(SITES).length).padStart(2,'0')+' sakin'}
+{const n=document.getElementById('ncnt');if(n)n.textContent=String(Object.keys(SITES).length).padStart(2,'0')+' mahalleli'}
 $('mnR').innerHTML=(()=>{const e=Object.entries(SITES),rows=[];for(let r=0;r<e.length;r+=4)rows.push(e.slice(r,r+4));return rows.map((row,ri)=>`<div class="mn-row" style="--r:${ri}">${row.map(([id,s],c)=>{const k=ri*4+c;return `<a class="mn-s" href="#/s/${id}" style="--i:${(k*0.3).toFixed(2)}" aria-label="${s.ad} ile konuş"><i style="background-image:url(${PHOTOS[id]||''})"></i><b>${s.ad}</b></a>`}).join('')}</div>`).join('')})();
 const INFO={"kizlar-agasi-hani": ["1744–1745", "Hacı Beşir Ağa'nın yaptırdığı, Çuha ve Cevahir bedestenli iki katlı han.", "Hisar Camii'nin hemen yanında"], "abacioglu-hani": ["18. yüzyıl başı", "Taş ve tuğladan, avlulu bir han; restorasyonuyla Avrupa'dan ödül aldı.", "Anafartalar'ın sakin bir avlusunda"], "balikli-kadin-heykeli": ["2018–2019", "Eski Balık Hali'nin yerinde, koltuğunun altında balık taşıyan heykel.", "Balıkçılar Meydanı'nda"], "elhamra-sahnesi": ["1926", "Kütahya çinili cepheli, Milli Kütüphane'ye gelir sağlayan sahne.", "Milli Kütüphane'nin bitişiğinde"], "hisar-camii": ["1592–1598", "İzmir'in en büyük ve en eski Osmanlı camisi.", "Kızlarağası Hanı'nın hemen yanında"], "sadirvanalti-camii": ["1636", "Altında sekizgen şadırvanı olan, üst katlı çarşı camisi.", "Kemeraltı'nın içinde"], "salepcioglu-camii": ["1895–1906", "Yeşil taş cephesi ve vitraylı kubbesiyle ayrılan cami.", "Kemeraltı'nın içinde"], "algazi-sinagogu": ["1724", "Algazi ailesinin yaptırdığı, İzmir'in en büyük sinagoglarından.", "Havra Sokağı sinagogları arasında"], "cakaloglu-hani": ["1805–1806", "Girişinde sebil ve çeşmesi olan, on sekiz odalı han.", "Kemeraltı'nın içinde"], "kestanepazari-camii": ["1667–1668", "Altı dükkân, üstü cami olan çarşı camisi.", "Kemeraltı'nın içinde"], "ali-pasa-sadirvani": ["1828", "Meydanın ortasında tek başına duran sekizgen şadırvan.", "Çarşı meydanında"], "sinanzade-sebili": ["18. yüzyıl", "İzmir'de ayakta kalan nadir sebillerden biri.", "Kemeraltı'nın içinde"], "donertas-sebili": ["1814", "Kabartmalı cephesi ve deprem terazisi sütunuyla bilinen sebil.", "Kemeraltı'nın içinde"], "mirkelamoglu-hani": ["18. yüzyıl sonu", "İki katlı, avlulu han; Büyük Karaosmanoğlu Hanı'nın komşusu.", "Kemeraltı'nın içinde"], "hevra-sinagogu": ["17. yüzyıl", "Okul olarak da kullanılan, çatısı 1999'da çöken sinagog.", "Havra Sokağı'nda"], "etz-hayim-sinagogu": ["Çok eski, tarihi kesin değil", "Altı Tevrat dolabı ve yeşil tavanıyla bilinen eski sinagog.", "Havra Sokağı'nda"]};
 $('objs').innerHTML=Object.entries(SITES).map(([id,s],k)=>{const n=INFO[id]||['','',''];return `<a class="ob-card" href="#/s/${id}"><div class="ob-info"><small>${String(k+1).padStart(2,'0')} / ${s.tur}</small><b>${s.ad}</b><p>${n[1]}</p><dl><div><dt>Dönem</dt><dd>${n[0]}</dd></div><div><dt>Nerede</dt><dd>${n[2]}</dd></div></dl><span class="ob-go" aria-hidden="true">→</span></div><i class="ob-img" style="background-image:url(${PHOTOS[id]||''})"></i></a>`}).join('');
