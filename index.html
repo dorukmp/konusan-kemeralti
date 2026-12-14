@@ -69,8 +69,7 @@ body{background:var(--paper);color:var(--brown);min-height:100dvh}
 /* ===== SOL BAR + YENI ANASAYFA ===== */
 body{--bar:64px}
 @media (max-width:640px){body{--bar:52px}}
-#bar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:var(--bar);background:#FF5400;color:#1F1410;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;transition:width .85s cubic-bezier(.65,0,.35,1);box-shadow:2px 0 0 #1F1410}
-#bar.open{width:232px}
+#bar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:var(--bar);background:#FF5400;color:#1F1410;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;box-shadow:2px 0 0 #1F1410}
 body[data-r=s] #bar{display:none}
 .b-logo{display:flex;align-items:center;gap:12px;height:64px;padding:0 calc((var(--bar) - 30px)/2);text-decoration:none;color:#1F1410;white-space:nowrap}
 .b-mk{flex:none;display:grid;place-items:center;width:30px;height:30px;background:#1F1410;color:#FF5400;font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
@@ -83,9 +82,8 @@ body[data-r=s] #bar{display:none}
 .bi[aria-current=page]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;background:#FF5400}
 .ic{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
 .bl{font:600 17px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.16em;opacity:0;transform:translateX(-12px);transition:opacity .25s,transform .25s}
-#bar.open .bl,#bar.open .b-brand{opacity:1;transform:none;transition:opacity .6s ease .28s,transform .7s cubic-bezier(.19,1,.22,1) .28s}
 
-@media (max-width:640px){#bar.open{width:210px}}
+
 #home{min-height:100svh;padding-left:var(--bar)}
 #authv,#ayarv{margin-left:var(--bar);padding-top:3.5rem!important}
 /* hero */
@@ -160,6 +158,46 @@ body[data-r=s] #bar{display:none}
 .hero2.opening .h2-play{opacity:0!important;pointer-events:none}
 .hero2 .h2-L{transform:translateX(calc(var(--o,0)*-105%))}
 .hero2 .h2-R{transform:translateX(calc(var(--o,0)*105%))}
+
+/* ===== TAM EKRAN MENU ===== */
+#mnu{--sk:44px;position:fixed;left:var(--bar);top:0;right:0;bottom:0;z-index:58;background:#1F1410;visibility:hidden;opacity:0;transition:opacity .5s ease,visibility 0s linear 1.1s}
+#mnu.on{visibility:visible;opacity:1;transition:opacity .35s ease,visibility 0s}
+.mn-L{position:absolute;left:0;top:0;bottom:0;width:48%;background-color:#FF5400;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='70'%3E%3Cpath d='M8 0L30 35L8 70' fill='none' stroke='%23E04A00' stroke-width='1.6'/%3E%3C/svg%3E");clip-path:polygon(0 0,0 0,0 100%,0 100%);transition:clip-path .8s cubic-bezier(.76,0,.24,1);display:flex;flex-direction:column;justify-content:center;padding:0 clamp(28px,4.5vw,84px) 0 clamp(28px,4.5vw,84px)}
+#mnu.on .mn-L{clip-path:polygon(0 0,100% 0,calc(100% - var(--sk)) 100%,0 100%);transition:clip-path 1.2s cubic-bezier(.76,0,.24,1)}
+.mn-nav{display:flex;flex-direction:column;align-items:flex-start}
+.mn-nav a{display:block;overflow:hidden;text-decoration:none;color:#F8EEE8;font:700 clamp(54px,12.6vh,138px)/.92 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.005em;padding:.03em .08em .03em 0;transition:opacity .45s ease,color .45s ease}
+.mn-nav:hover a:not(:hover){opacity:.5}
+.mn-nav a[aria-current=page]{color:#1F1410}
+.mn-nav a:focus-visible{outline:3px solid #1F1410;outline-offset:2px}
+.mw{display:block;transform:translateY(112%) rotate(5deg);transform-origin:0 100%;transition:transform .55s cubic-bezier(.76,0,.24,1)}
+#mnu.on .mw{transform:none;transition:transform 1.05s cubic-bezier(.19,1,.22,1) calc(.42s + var(--i)*.085s)}
+.mn-tag{position:absolute;left:clamp(28px,4.5vw,84px);bottom:clamp(20px,4vh,44px);margin:0;font:600 italic clamp(22px,3.2vh,32px)/1.1 'Cormorant KK','Cormorant Garamond',serif;color:#F8EEE8;opacity:0;transition:opacity .3s}
+#mnu.on .mn-tag{opacity:1;transition:opacity .9s ease 1s}
+.mn-R{position:absolute;right:0;top:0;bottom:0;left:calc(48% + 14px - var(--sk));display:flex;overflow:hidden}
+.mn-s{position:relative;flex:1 1 0;min-width:0;margin-left:calc(var(--sk) * -1 + 12px);clip-path:polygon(var(--sk) 0,100% 0,calc(100% - var(--sk)) 100%,0 100%);overflow:hidden;color:#F8EEE8;text-decoration:none;background:#2A1D16;transform:translateY(104%);transition:transform .6s cubic-bezier(.76,0,.24,1),flex-grow .8s cubic-bezier(.65,0,.35,1)}
+.mn-s:first-child{margin-left:0}
+#mnu.on .mn-s{transform:none;transition:transform 1.15s cubic-bezier(.19,1,.22,1) calc(.5s + var(--i)*.1s),flex-grow .8s cubic-bezier(.65,0,.35,1)}
+.mn-s:hover,.mn-s:focus-visible{flex-grow:1.7}
+.mn-s i{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(.75) brightness(.78);transform:scale(1.22);transition:filter .8s ease,transform 1.6s cubic-bezier(.19,1,.22,1)}
+#mnu.on .mn-s i{transform:scale(1.02)}
+.mn-s:hover i,.mn-s:focus-visible i{filter:none;transform:scale(1.07)}
+.mn-s::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(20,10,5,.82))}
+.mn-s b{position:absolute;left:calc(var(--sk) + 10px);right:8px;bottom:clamp(18px,4vh,40px);z-index:1;overflow-wrap:anywhere;font:700 clamp(20px,3.3vh,32px)/.98 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.mn-s small{position:absolute;left:calc(var(--sk) + 14px);top:clamp(18px,3.5vh,34px);z-index:1;font:600 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#FF7A2E}
+.mn-s:focus-visible{outline:3px solid #FF5400;outline-offset:-3px}
+#b-tg .ic{transition:transform .6s cubic-bezier(.19,1,.22,1)}
+#b-tg.on .ic{transform:rotate(90deg)}
+@media (max-width:760px){
+ #mnu{--sk:16px}
+ .mn-L{width:auto;right:0;bottom:36%;justify-content:flex-end;padding:0 20px 28px;clip-path:polygon(0 0,100% 0,100% 0,0 0)}
+ #mnu.on .mn-L{clip-path:polygon(0 0,100% 0,100% calc(100% - 3vh),0 100%)}
+ .mn-nav a{font-size:clamp(40px,11.4vw,62px)}
+ .mn-tag{display:none}
+ .mn-R{left:0;top:calc(64% + 6px)}
+ .mn-s b{font-size:clamp(17px,4.6vw,24px);left:calc(var(--sk) + 6px);right:6px}
+ .mn-s small{display:none}
+}
+@media (prefers-reduced-motion:reduce){#mnu,.mn-L,.mw,.mn-s,.mn-s i,.mn-tag{transition:none!important}}
 </style>
 </head>
 <body class="bg-paper font-body text-brown antialiased">
@@ -177,19 +215,25 @@ body[data-r=s] #bar{display:none}
 <symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 </defs></svg>
 <nav id="bar" aria-label="Ana menü">
-  <a href="#/" class="b-logo" aria-label="Konuşan Kemeraltı, anasayfa"><span class="b-mk">KK</span><span class="bl b-brand">Konuşan Kemeraltı</span></a>
-  <button type="button" id="b-tg" class="bi" onclick="barToggle()" aria-expanded="false" aria-label="Menüyü aç"><svg class="ic"><use href="#ic-menu"/></svg><span class="bl">Menü</span></button>
-  <div class="b-list">
-    <a href="#/" class="bi" data-r="" title="Anasayfa"><svg class="ic"><use href="#ic-home"/></svg><span class="bl">Anasayfa</span></a>
-    <a href="#/nesneler" class="bi" data-r="nesneler" title="Nesneler"><svg class="ic"><use href="#ic-pin"/></svg><span class="bl">Nesneler</span></a>
-    <a href="#/gorev" class="bi" data-r="gorev" title="Ayak işleri"><svg class="ic"><use href="#ic-task"/></svg><span class="bl">Ayak işleri</span></a>
-    <a href="#/nasil" class="bi" data-r="nasil" title="Nasıl çalışır"><svg class="ic"><use href="#ic-play"/></svg><span class="bl">Nasıl çalışır</span></a>
-  </div>
+  <a href="#/" class="b-logo" aria-label="Konuşan Kemeraltı, anasayfa"><span class="b-mk">KK</span></a>
+  <button type="button" id="b-tg" class="bi" onclick="barToggle()" aria-expanded="false" aria-controls="mnu" aria-label="Menüyü aç"><svg class="ic"><use href="#ic-menu"/></svg></button>
   <div class="b-list b-end">
-    <a id="navacc" href="#/giris" class="bi" data-r="giris" title="Hesap"><svg class="ic"><use href="#ic-user"/></svg><span class="bl">Giriş</span></a>
-    <a href="#/ayar" class="bi" data-r="ayar" title="Ayarlar"><svg class="ic"><use href="#ic-gear"/></svg><span class="bl">Ayarlar</span></a>
+    <a href="#/ayar" class="bi" data-r="ayar" title="Ayarlar" aria-label="Ayarlar"><svg class="ic"><use href="#ic-gear"/></svg></a>
   </div>
 </nav>
+<div id="mnu" aria-hidden="true" role="dialog" aria-label="Menü">
+  <div class="mn-L">
+    <nav class="mn-nav" aria-label="Sayfalar">
+      <a href="#/" data-r="" style="--i:0"><span class="mw">Anasayfa</span></a>
+      <a href="#/nesneler" data-r="nesneler" style="--i:1"><span class="mw">Nesneler</span></a>
+      <a href="#/gorev" data-r="gorev" style="--i:2"><span class="mw">Ayak işleri</span></a>
+      <a href="#/nasil" data-r="nasil" style="--i:3"><span class="mw">Nasıl çalışır</span></a>
+      <a id="navacc" href="#/giris" data-r="giris" style="--i:4"><span class="mw">Giriş</span></a>
+    </nav>
+    <p class="mn-tag">Hanlar, heykeller, sahneler.</p>
+  </div>
+  <div class="mn-R" id="mnR" aria-label="Nesneler"></div>
+</div>
 
 <div id="home">
   <div id="htrack"><section id="hero2" class="hero2">
@@ -532,7 +576,7 @@ async function accSeed(){
 }
 function accUI(){
   const me=accMe(),l=$('navacc');
-  if(l){const b=l.querySelector('.bl');if(b)b.textContent=me?me.name:'Giriş';l.title=me?('Hesap: '+me.name):'Giriş yap'}
+  if(l){const b=l.querySelector('.mw');if(b)b.textContent=me?'Hesabım':'Giriş';l.title=me?('Hesap: '+me.name):'Giriş yap'}
   const w=$('gwho');if(w)w.textContent=me?('Merhaba '+me.name+', ilerlemen hesabına kayıtlı.'):'Giriş yaparsan ilerlemen hesabına kaydolur.';
 }
 function auTab(t){
@@ -573,8 +617,14 @@ function auShow(){
 accSeed().then(accUI);
 
 /* ===== BAR + HERO ===== */
-function barToggle(){const b=$('bar'),o=!b.classList.contains('open');b.classList.toggle('open',o);$('b-tg').setAttribute('aria-expanded',o);$('b-tg').setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç')}
-function barClose(){const b=$('bar');if(b&&b.classList.contains('open'))barToggle()}
+function menuSet(o,instant){const m=$('mnu'),g=$('b-tg');if(!m)return;if(instant){m.style.transition='none';m.querySelectorAll('.mn-L,.mw,.mn-s,.mn-s i,.mn-tag').forEach(e=>e.style.transition='none')}
+ m.classList.toggle('on',o);g.classList.toggle('on',o);m.setAttribute('aria-hidden',!o);g.setAttribute('aria-expanded',o);g.setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç');g.querySelector('use').setAttribute('href',o?'#ic-close':'#ic-menu');
+ if(instant){void m.offsetWidth;m.style.transition='';m.querySelectorAll('.mn-L,.mw,.mn-s,.mn-s i,.mn-tag').forEach(e=>e.style.transition='')}
+ if(o){const f=m.querySelector('.mn-nav a');setTimeout(()=>f&&f.focus({preventScroll:true}),500)}}
+function barToggle(){menuSet(!$('mnu').classList.contains('on'))}
+function barClose(instant){const m=$('mnu');if(m&&m.classList.contains('on'))menuSet(false,instant)}
+(function(){const same=h=>{const n=x=>(x||'#/').replace(/^#\/?/,'');return n(h)===n(location.hash)};
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#mnu a[href^="#"],#bar a[href^="#"]');if(a&&same(a.getAttribute('href'))){e.preventDefault();barClose()}})})();
 function heroOpen(){window._hset&&window._hset(1,true)}
 function heroClose(){window._hset&&window._hset(0,false,true)}
 addEventListener('keydown',e=>{if(e.key==='Escape'){heroClose();barClose()}});
@@ -676,8 +726,8 @@ function route(){
  $('home').style.display=(a in PG)?'block':'none';
  if($('htrack'))$('htrack').style.display=(a==='')?'':'none';
  if(a in PG){['hero2','dene','gorev','nasil','foot'].forEach(i=>{const e=$(i);if(e)e.style.display=PG[a].includes(i)?'':'none'});window._hreset&&window._hreset()}
- document.querySelectorAll('#bar .bi[data-r]').forEach(x=>{x.dataset.r===(a||'')?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
- barClose(); window.scrollTo(0,0); $('chatv').style.display=a==='s'?'flex':'none'; $('ayarv').style.display=a==='ayar'?'block':'none';$('authv').style.display=a==='giris'?'block':'none';
+ document.querySelectorAll('#bar .bi[data-r],#mnu a[data-r]').forEach(x=>{x.dataset.r===(a||'')?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+ barClose(true); window.scrollTo(0,0); $('chatv').style.display=a==='s'?'flex':'none'; $('ayarv').style.display=a==='ayar'?'block':'none';$('authv').style.display=a==='giris'?'block':'none';
  if(a==='s'&&SITES[b]){cur=b;msgs=[];$('log').innerHTML='';$('ctur').textContent='/ Kemeraltı · '+SITES[b].tur+' /';$('cad').textContent=SITES[b].ad;$('cav').src=PHOTOS[b]||'';$('chips').innerHTML=['Şu an kalabalık mı?','Sizi kim yaptırdı?','Yakında nereye gidebilirim?'].map(t=>`<button type="button" onclick="$('t').value=this.textContent;$('f').requestSubmit()">${t}</button>`).join('');
   const tr=ls.get('trail',{}); if(tr.id!==b){ls.set('trail',{from:(Date.now()-(tr.t||0)<6*3600e3)?(tr.id||null):null,id:b,t:Date.now()})}else{tr.t=Date.now();ls.set('trail',tr)}
   PREV=ls.get('trail',{}).from||null;
@@ -691,6 +741,7 @@ function route(){
 function saveSet(){ls.set('key',$('key').value.trim());ls.set('model',$('model').value.trim());$('sok').textContent='Kaydedildi ✓';setTimeout(()=>$('sok').textContent='',2000)}
 function renderLive(){const L=ls.get('live',{});$('live').innerHTML=Object.entries(SITES).map(([id,s])=>`<label>${s.ad}</label><select data-id="${id}"><option value="">Bilinmiyor</option>${Object.entries(CROWD).map(([k,v])=>`<option value="${k}" ${L[id]&&L[id].doluluk===k?'selected':''}>${v}</option>`).join('')}</select><input data-n="${id}" placeholder="Not (örn. bugün düğün var)" value="${(L[id]&&L[id].not)||''}" style="margin-top:6px">`).join('')}
 function saveLive(){const L={};document.querySelectorAll('select[data-id]').forEach(s=>{if(s.value){const id=s.dataset.id;L[id]={doluluk:s.value,not:document.querySelector(`input[data-n="${id}"]`).value.trim().slice(0,200)}}});ls.set('live',L);$('lok').textContent='Kaydedildi ✓';setTimeout(()=>$('lok').textContent='',2000)}
+$('mnR').innerHTML=Object.entries(SITES).map(([id,s],k)=>`<a class="mn-s" href="#/s/${id}" style="--i:${k}" aria-label="${s.ad} ile konuş"><i style="background-image:url(${PHOTOS[id]||''})"></i><small>0${k+1} / ${s.tur}</small><b>${s.ad}</b></a>`).join('');
 $('objs').innerHTML=Object.entries(SITES).map(([id,s],i)=>`<a href="#/s/${id}" class="group relative isolate flex min-h-[19rem] flex-col justify-between overflow-hidden border-2 border-night bg-night p-5 sm:min-h-[24rem] sm:p-7"><img src="${PHOTOS[id]||''}" alt="" loading="lazy" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-80 sepia contrast-110 transition duration-500 group-hover:opacity-100 group-hover:sepia-0 group-hover:contrast-100 group-active:sepia-0 group-focus-visible:sepia-0"><span class="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/60 to-night/5 transition-opacity duration-500 group-hover:opacity-80"></span><span class="flex items-start justify-between font-display text-xl font-bold uppercase tracking-[.18em] text-or"><span class="bg-night/85 px-2.5 py-1">${String(i+1).padStart(2,'0')}</span><span class="border border-or bg-night/80 px-2.5 py-1 text-sm">${s.tur}</span></span><span class="block"><b class="block font-display text-[44px] font-bold uppercase leading-[.95] text-cream sm:text-6xl">${s.ad}</b><span class="mt-5 inline-flex items-center gap-2 font-display text-xl font-bold uppercase tracking-[.16em] text-or">Konuş <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true" class="transition-transform group-hover:translate-x-1"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span></span></a>`).join('');
 $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('t').value.trim();if(!v)return;$('t').value='';add('me',v);if(/(ayak isi|gorev)/.test(qFold(v))){const q0=qGet(),a0=q0.active&&QBYID[q0.active.id];if(!(a0&&a0.to===cur)){qGive();return}}QX=qTurn(v);
  const hist=msgs.length?msgs:[{role:'assistant',content:SITES[cur].selamlama}]; msgs=[...hist,{role:'user',content:v}];
