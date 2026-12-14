@@ -89,8 +89,9 @@ body[data-r=s] #bar{display:none}
 /* hero */
 .hero2{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#2A1D14;--L:polygon(0 0,31% 0,56% 100%,0 100%);--M:polygon(31% 0,50% 0,75% 100%,56% 100%);--R:polygon(50% 0,100% 0,100% 100%,75% 100%);--F:polygon(0 0,100% 0,100% 100%,0 100%)}
 .h2-L,.h2-R,.h2-M{position:absolute;inset:0;transition:transform .95s cubic-bezier(.7,0,.2,1)}
-.h2-M{transition:transform .95s cubic-bezier(.7,0,.2,1),clip-path .14s linear}
-.hero2.open .h2-M{transition:clip-path .95s cubic-bezier(.7,0,.2,1)}
+.h2-M{transition:transform .95s cubic-bezier(.7,0,.2,1)}
+.hero2.open .h2-M{transition:clip-path 1.1s cubic-bezier(.65,0,.2,1)}
+.hero2.open .h2-L,.hero2.open .h2-R{transition-duration:1.1s}
 .h2-L{background:#2A1D14;clip-path:var(--L)}
 .h2-R{background-color:#FF6B1A;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='70'%3E%3Cpath d='M8 0L30 35L8 70' fill='none' stroke='%23E2540C' stroke-width='1.6'/%3E%3C/svg%3E");clip-path:var(--R)}
 .h2-M{clip-path:var(--M);background:#1d130c}
@@ -561,37 +562,41 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){heroClose();barClose()}});
 function clk(){const e=$('clk');if(e)e.textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).format(new Date())+' İZMİR'}
 clk();setInterval(clk,20000);
 
-/* perde: imleç şeride yaklaştıkça açılır, oynat imleci izler */
+/* perde: imleç şeride yaklaştıkça yavaşça açılır, oynat imleci yumuşakça izler */
 (function(){
   const h=document.getElementById('hero2');if(!h)return;
-  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(!fine)return;
-  let w=0,tw=0,px=0,py=0,inside=false,raf=0;
   const play=document.getElementById('h2play');
+  let w=0,tw=0,tx=0,ty=0,cx=0,cy=0,inside=false,raf=0,last=0,first=true;
+  const TAU_W=reduce?1:480, TAU_P=reduce?1:140;
   function vars(){
     const a=31-w,b=50+w,c2=56-w,d=75+w;
     h.style.setProperty('--L','polygon(0 0,'+a+'% 0,'+c2+'% 100%,0 100%)');
     h.style.setProperty('--M','polygon('+a+'% 0,'+b+'% 0,'+d+'% 100%,'+c2+'% 100%)');
     h.style.setProperty('--R','polygon('+b+'% 0,100% 0,100% 100%,'+d+'% 100%)');
   }
-  function tick(){
-    raf=0;
-    w+=(tw-w)*(reduce?1:.14);
-    if(Math.abs(tw-w)<.02)w=tw;
+  function tick(t){
+    raf=0;const dt=Math.min(64,last?t-last:16);last=t;
+    w+=(tw-w)*(1-Math.exp(-dt/TAU_W));
+    cx+=(tx-cx)*(1-Math.exp(-dt/TAU_P));cy+=(ty-cy)*(1-Math.exp(-dt/TAU_P));
+    if(Math.abs(tw-w)<.01)w=tw;
     vars();
-    if(w!==tw)raf=requestAnimationFrame(tick);
+    if(play){play.style.left=cx+'px';play.style.top=cy+'px'}
+    if(w!==tw||Math.abs(tx-cx)>.4||Math.abs(ty-cy)>.4)raf=requestAnimationFrame(tick);else last=0;
   }
   function kick(){if(!raf)raf=requestAnimationFrame(tick)}
   h.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||h.classList.contains('open'))return;
     const r=h.getBoundingClientRect();
     const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
-    const cen=40.5+25*y/100,dist=Math.abs(x-cen);
-    tw=Math.max(0,Math.min(1,1-Math.max(0,dist-9.5)/38));tw=tw*tw*(3-2*tw)*14;
+    const dist=Math.abs(x-(40.5+25*y/100));
+    let k=Math.max(0,Math.min(1,1-Math.max(0,dist-9.5)/55));
+    tw=k*k*(3-2*k)*14;
     inside=dist<=9.5+w;
     h.classList.toggle('near',inside);
-    if(play){play.style.left=(e.clientX-r.left)+'px';play.style.top=(e.clientY-r.top)+'px'}
+    tx=e.clientX-r.left;ty=e.clientY-r.top;
+    if(first||!inside){cx=tx;cy=ty;first=false}
     kick();
   });
   h.addEventListener('pointerleave',()=>{tw=0;inside=false;h.classList.remove('near');kick()});
