@@ -154,9 +154,8 @@ body[data-r=s] #bar{display:none}
 .ld-l{left:clamp(16px,2vw,40px)}.ld-p{right:clamp(16px,2vw,40px)}
 @media(max-width:640px){.ld-t{font-size:clamp(2.6rem,15vw,5rem)}.ld-l,.ld-p{top:auto;bottom:clamp(24px,5svh,48px);margin:0}}
 @media(prefers-reduced-motion:reduce){#ld{transition:opacity .3s}#ld.out{transform:none;opacity:0;pointer-events:none}}
-#hv{filter:grayscale(1) contrast(1.12) brightness(.92);transition:opacity .4s,filter .9s ease}
-.hero2.near #hv{filter:none}
-@media (hover:none){.hero2.open #hv{filter:none}}
+#hv{filter:grayscale(calc(1 - var(--c,0))) contrast(calc(1.12 - .12*var(--c,0))) brightness(calc(.92 + .08*var(--c,0)));transition:opacity .4s}
+.hero2.open #hv{filter:none}
 </style>
 </head>
 <body class="bg-paper font-body text-brown antialiased">
@@ -586,6 +585,7 @@ clk();setInterval(clk,20000);
   let w=0,tw=0,tx=0,ty=0,cx=0,cy=0,inside=false,raf=0,last=0,first=true,sx=0,sy=0,moved=0,down=false,tapIn=false;
   const TAU_W=reduce?1:480, TAU_P=reduce?1:140;
   function vars(){
+    h.style.setProperty('--c',Math.min(1,w/(mob()?26:14)).toFixed(3));
     if(mob()){
       const a=Math.max(0,34-w),b=Math.max(0,38-w*.9),c=Math.min(100,58+w*.9),d=Math.min(100,62+w);
       h.style.setProperty('--R','polygon(0 0,100% 0,100% '+b+'%,0 '+a+'%)');
