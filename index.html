@@ -154,6 +154,9 @@ body[data-r=s] #bar{display:none}
 .ld-l{left:clamp(16px,2vw,40px)}.ld-p{right:clamp(16px,2vw,40px)}
 @media(max-width:640px){.ld-t{font-size:clamp(2.6rem,15vw,5rem)}.ld-l,.ld-p{top:auto;bottom:clamp(24px,5svh,48px);margin:0}}
 @media(prefers-reduced-motion:reduce){#ld{transition:opacity .3s}#ld.out{transform:none;opacity:0;pointer-events:none}}
+#hv{filter:grayscale(1) contrast(1.12) brightness(.92);transition:opacity .4s,filter .9s ease}
+.hero2.near #hv{filter:none}
+@media (hover:none){.hero2.open #hv{filter:none}}
 </style>
 </head>
 <body class="bg-paper font-body text-brown antialiased">
