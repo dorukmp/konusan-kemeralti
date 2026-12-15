@@ -228,6 +228,26 @@ body[data-r=s] #bar{display:none}
 @media(max-width:560px){.ob-card{flex-direction:column-reverse}.ob-img{min-height:180px;flex:none}.ob-info{padding-bottom:50px}}
 @media(min-width:761px){#mnu .mw{white-space:nowrap}}
 @media(min-width:761px){.mn-nav a{font-size:clamp(44px,min(12.6vh,6.4vw),138px)}}
+
+/* ===== MOBIL: ÜST BAR ===== */
+@media (max-width:640px){
+ body{--bar:0px;--tb:56px}
+ #bar{left:0;right:0;top:0;bottom:auto;width:auto;height:var(--tb);flex-direction:row;align-items:center;box-shadow:0 2px 0 #1F1410}
+ .b-logo{height:var(--tb);padding:0 0 0 16px}
+ .b-list{margin:0}
+ .b-end{order:2;margin:0 0 0 auto}
+ #b-tg{order:3;position:static;margin:0}
+ #b-tg.on{background:#1F1410;color:#FF5400}
+ .bi{width:56px;height:var(--tb);padding:0;justify-content:center;gap:0}
+ .bi[aria-current=page]::before{left:10px;right:10px;top:auto;bottom:0;width:auto;height:4px}
+ .bl{display:none}
+ #home{padding-left:0}
+ #authv,#ayarv{margin-left:0;padding-top:calc(var(--tb) + 2rem)!important}
+ #mnu{left:0;top:var(--tb)}
+ .ht{top:calc(var(--tb) + clamp(20px,5svh,48px))}
+ .h2-clk{display:none}
+ .h2-x{top:calc(var(--tb) + 12px)}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20width%3D%27256%27%20height%3D%27256%27%20rx%3D%2752%27%20fill%3D%27%23FF5400%27/%3E%3Cpath%20fill%3D%27%23F8EEE8%27%20fill-rule%3D%27evenodd%27%20transform%3D%27translate%2849%2031%29%20scale%28.9%29%20translate%28-40%20-16%29%27%20d%3D%27M40%20104A88%2088%200%200%201%20216%20104L216%20184L152%20184L104%20232L112%20184L40%20184Z%20M92%20160L92%20120A36%2036%200%200%201%20164%20120L164%20160Z%27/%3E%3C/svg%3E">
 </head>
