@@ -248,6 +248,15 @@ body[data-r=s] #bar{display:none}
  .h2-clk{display:none}
  .h2-x{top:calc(var(--tb) + 12px)}
 }
+
+/* ===== MOBIL MENU: tam ekran, nesne görselleri yok ===== */
+@media (max-width:760px){
+ .mn-R{display:none!important}
+ .mn-L{bottom:0;top:0;padding:calc(var(--tb,0px) + 24px) 16px 28px;justify-content:center;clip-path:polygon(0 0,100% 0,100% 0,0 0)}
+ #mnu.on .mn-L{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+ .mn-nav a{font-size:clamp(56px,19vw,96px);line-height:.94}
+ .mn-tag{display:block;left:16px;bottom:28px;font-size:24px}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20width%3D%27256%27%20height%3D%27256%27%20rx%3D%2752%27%20fill%3D%27%23FF5400%27/%3E%3Cpath%20fill%3D%27%23F8EEE8%27%20fill-rule%3D%27evenodd%27%20transform%3D%27translate%2849%2031%29%20scale%28.9%29%20translate%28-40%20-16%29%27%20d%3D%27M40%20104A88%2088%200%200%201%20216%20104L216%20184L152%20184L104%20232L112%20184L40%20184Z%20M92%20160L92%20120A36%2036%200%200%201%20164%20120L164%20160Z%27/%3E%3C/svg%3E">
 </head>
@@ -696,9 +705,9 @@ clk();setInterval(clk,20000);
   const play=document.getElementById('h2play');
   const mob=()=>innerWidth<=760;
   let o=0,o1=0,ot=0,fastF=false,clicked=false,stw=0,w1=0,w=0,tw=0,tx=0,ty=0,cx=0,cy=0,inside=false,raf=0,last=0,first=true,sx=0,sy=0,moved=0,down=false,tapIn=false;
-  const TAU_W=reduce?1:520, TAU_P=reduce?1:140;
+  const TAU_W=reduce?1:340, TAU_P=reduce?1:140;
   function vars(){
-    h.style.setProperty('--c',Math.max(Math.min(1,w/(mob()?12:6)),o).toFixed(3));
+    h.style.setProperty('--c',Math.max(Math.min(1,w/(mob()?24:14)),o).toFixed(3));
     h.style.setProperty('--o',o.toFixed(4));
     const lp=(a,b)=>(a+(b-a)*o).toFixed(3);
     if(mob()){
@@ -735,7 +744,7 @@ clk();setInterval(clk,20000);
     if(e.pointerType==='mouse'&&!mob()){
       const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
       const dist=Math.abs(x-(40.5+25*y/100));
-      tw=smooth(1-Math.max(0,dist-9.5)/55)*6;
+      tw=smooth(1-Math.max(0,dist-9.5)/55)*14;
       inside=dist<=9.5+w;
       h.classList.toggle('near',inside);
       tx=e.clientX-r.left;ty=e.clientY-r.top;
@@ -767,7 +776,7 @@ clk();setInterval(clk,20000);
     const span=trk.offsetHeight-innerHeight;if(span<=0)return;
     const p=Math.max(0,Math.min(1,scrollY/span));
     if(window._hlock){if(p<.08)window._hlock=false;return}
-    stw=smooth(p/.5)*(mob()?12:6);
+    stw=smooth(p/.5)*(mob()?24:14);
     if(!clicked){fastF=false;ot=smooth((p-.3)/.62)}
     kick();
   }
