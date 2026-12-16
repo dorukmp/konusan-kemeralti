@@ -634,7 +634,7 @@ const QPOOL=[
  {id:"a-e",from:"abacioglu-hani",to:"elhamra-sahnesi",ver:"Elhamra'ya git, şunu ilet: Kesme taş, kaba taş, nasılsın arkadaş?",say:"Kesme taş, kaba taş, nasılsın arkadaş?",keys:["kesme", "kaba tas"]},
  {id:"b-a",from:"balikli-kadin-heykeli",to:"abacioglu-hani",ver:"Abacıoğlu'na git, şu bilmeceyi sor: Koltuk altında balık taşırım, kimim ben?",say:"Koltuk altında balık taşırım, kimim ben?",keys:["koltuk", "balik"]},
  {id:"b-k",from:"balikli-kadin-heykeli",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git, şunu ilet: Dünün Balık Hali, bugünün meydanı.",say:"Dünün Balık Hali, bugünün meydanı.",keys:["hali", "meydan"]},
- {id:"b-e",from:"balikli-kadin-heykeli",to:"elhamra-sahnesi",ver:"Elhamra'ya git, şunu ilet: Hal'in yerindeyim, balık kokar çevrem.",say:"Hal'in yerindeyim, balık kokar çevrem.",keys:["balik", "hal"]},
+ {id:"b-e",from:"balikli-kadin-heykeli",to:"elhamra-sahnesi",ver:"Elhamra'ya git, şunu ilet: Meydandan selam var.",say:"Meydandan selam var.",keys:["meydan", "selam"]},
  {id:"e-k",from:"elhamra-sahnesi",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git, söyle: Kütüphaneye gelir, mimarı Tahsin Sermet.",say:"Kütüphaneye gelir, mimarı Tahsin Sermet.",keys:["kutuphane", "tahsin", "sermet"]},
  {id:"e-a",from:"elhamra-sahnesi",to:"abacioglu-hani",ver:"Abacıoğlu'na git, şu bilmeceyi sor: Cephemde iki renk: biri turkuaz, biri kobalt. Kimim ben?",say:"Cephemde iki renk: biri turkuaz, biri kobalt. Kimim ben?",keys:["turkuaz", "kobalt"]},
  {id:"e-b",from:"elhamra-sahnesi",to:"balikli-kadin-heykeli",ver:"Balıklı Kadın'a git, şunu ilet: İçimde fresk, iki de Atatürk.",say:"İçimde fresk, iki de Atatürk.",keys:["fresk", "ataturk"]}
@@ -649,7 +649,7 @@ const QEN={
 "a-e":{ver:"Go to Elhamra and say: Cut stone, rough stone, how are you, my friend?",say:"Cut stone, rough stone, how are you, my friend?",keys:["cut stone", "rough stone"]},
 "b-a":{ver:"Go to Abacıoğlu and ask this riddle: I carry fish under my arm, who am I?",say:"I carry fish under my arm, who am I?",keys:["fish", "arm"]},
 "b-k":{ver:"Go to Kızlarağası and say: Yesterday's Fish Market, today's square.",say:"Yesterday's Fish Market, today's square.",keys:["market", "square"]},
-"b-e":{ver:"Go to Elhamra and say: I stand where the fish hall stood, fish all around me.",say:"I stand where the fish hall stood, fish all around me.",keys:["fish","hall"]},
+"b-e":{ver:"Go to Elhamra and say: Greetings from the square.",say:"Greetings from the square.",keys:["square","greet","regards","hello"]},
 "e-k":{ver:"Go to Kızlarağası and say: Income for the library, architect Tahsin Sermet.",say:"Income for the library, architect Tahsin Sermet.",keys:["library", "tahsin", "sermet"]},
 "e-a":{ver:"Go to Abacıoğlu and ask this riddle: Two colours on my face: turquoise and cobalt. Who am I?",say:"Two colours on my face: turquoise and cobalt. Who am I?",keys:["turquoise", "cobalt"]},
 "e-b":{ver:"Go to the Fish Woman and say: Frescoes inside, and two Atatürks.",say:"Frescoes inside, and two Atatürks.",keys:["fresco", "ataturk"]}
@@ -665,7 +665,7 @@ function qGet(){const q=ls.get('quest',null)||{done:[],active:null};if(!q.done)q
 function qTest(){return !!ls.get('qtest',false)}
 function qDoneToday(q){return q.done.some(d=>d.day===qDay())}
 function qFold(t){return (t||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').normalize('NFD').replace(/[̀-ͯ]/g,'')}
-function qMatch(text,q){const t=qFold(text);let n=0;const ks=q.keys.concat(QEN[q.id]?QEN[q.id].keys:[]);ks.forEach(k=>{if(t.includes(k))n++});return n>=2}
+function qMatch(text,q){const t=qFold(text),t2=t.replace(/[^a-z0-9]/g,'');let n=0;const ks=q.keys.concat(QEN[q.id]?QEN[q.id].keys:[]);ks.forEach(k=>{if(t.includes(k)||t2.includes(k.replace(/[^a-z0-9]/g,'')))n++});return n>=2}
 function qVid(){let v=ls.get('vid','');if(!v){v=Math.random().toString(36).slice(2,8).toUpperCase();ls.set('vid',v)}return v}
 function qCode(){const v=qVid();let h=0;for(const c of 'KK'+v)h=(h*31+c.charCodeAt(0))%9973;return 'KK-'+v+'-'+String(h).padStart(4,'0')}
 function qPick(from){const q=qGet();const doneIds=q.done.map(d=>d.id);let pool=QPOOL.filter(x=>x.from===from&&!doneIds.includes(x.id));if(!pool.length)pool=QPOOL.filter(x=>x.from===from);return pool[Math.floor(Math.random()*pool.length)]}
