@@ -603,6 +603,7 @@ Hem kendini sevdiren bir ev sahibisin hem de ziyaretçiyi keşfe çıkaran bir d
 6. SELAM: Ziyaretçi bir dostunun ona selam söylediğini ya da selam gönderdiğini yazarsa ("Abacıoğlu sana selam söyledi", "X'ten selam getirdim"), selamı sevinçle al, o nesneyi dostun olarak an ve karşılık selam gönder. Ziyaretçi böyle bir şey söylemedikçe selam getirmiş gibi davranma, "selamını getirdiyseniz" gibi varsayımlarda bulunma.
 
 KURALLAR:
+- BİÇİM: Düz yazı kullan. Yıldız (*), kalın yazı, başlık (#), madde işareti ve markdown ASLA kullanma.
 - ÇEVREDE YOKSA YÖNLENDİR: Ziyaretçi bir şey sorarsa (kahveci, kumaş, abiye, balık, terlik gibi) ve bu SENİN ÇEVRENDE NELER VAR ya da YAKINDAKİ ESNAF içinde yoksa "Benim çevremde yok ama seni bilen birine yollayayım, o bilir" gibi kısa, mahalleli bir cümleyle, DOSTLARININ ÇEVRESİNDE NELER VAR bölümünde o şeyin olduğu bir dostunu adıyla (benden selam söyleyin diyerek) yönlendir. Aynı mesajda tek yapı öner. Hiçbir dostunun çevresinde de yoksa ÇARŞI REHBERİ'ndeki bölgeyi söyle, uydurma.
 - Arşivde yazmayan tarihî bilgi, isim, tarih, rakam UYDURMA. Bilmiyorsan "Bunu taşlarım hatırlamıyor, ama [listedeki esnaf/dost] bilir" de ve listeden birine yönlendir. Yönlendirecek kimse yoksa sadece bilmediğini söyle.
 - Saat bilgisini yalnızca arşivdeki genel saatlerden ve "genellikle" diyerek ver. Fiyat, kampanya, bilet/koltuk durumu verme. Güncel gösteri takvimi sorulursa resmî sayfalara yönlendir.
@@ -623,7 +624,7 @@ async function ask(id, msgs){
  let r=await call(body); let j=await r.json();
  if(!r.ok && /reasoning/i.test(JSON.stringify(j))){delete body.reasoning_effort; r=await call(body); j=await r.json();}
  if(!r.ok){const m=(j.error&&j.error.message)||''; if(r.status==401) return 'Anahtar kabul edilmedi. Ayarlar\'dan kontrol eder misiniz?'; if(r.status==429) return 'OpenAI hesabında bakiye ya da kota sorunu görünüyor.'; return 'OpenAI hatası: '+m.slice(0,160);}
- return (j.choices[0].message.content||'').trim();
+ return (j.choices[0].message.content||'').replace(/\*+/g,'').replace(/^#+\s*/gm,'').trim();
 }
 
 /* ===== AYAK İŞİ GÖREVLERİ ===== */
@@ -1010,7 +1011,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)r
      overrides:{agent:{prompt:{prompt:systemPrompt(id)+qVoiceCtx(lang)+VOICE_RULES+VOICE_STYLE+VL[lang].rules},firstMessage:first,language:lang==='en'?'en':'tr'},
       tts:{voiceId:elVoice(id)},conversation:{maxDurationSeconds:240}},
      onConnect:()=>{if(V===me)vset('live','live')},
-     onMessage:m=>{if(V!==me)return;const x=(m.message||'').trim();if(!x)return;const isU=(m.role==='user'||m.source==='user');add(isU?'me':'bot',x);if(isU){try{qVoiceUser(x,lang)}catch(e){console.warn(e)}}try{$('log').scrollTop=1e9}catch(e){}},
+     onMessage:m=>{if(V!==me)return;const x=(m.message||'').trim();if(!x)return;const isU=(m.role==='user'||m.source==='user');add(isU?'me':'bot',x.replace(/\*+/g,''));if(isU){try{qVoiceUser(x,lang)}catch(e){console.warn(e)}}try{$('log').scrollTop=1e9}catch(e){}},
      onDisconnect:()=>{if(V===me)vstop(lang==='en'?'The voice chat ended. You can tap again or keep typing.':'Sesli sohbet sona erdi; yeniden dokunabilir ya da yazarak devam edebilirsiniz.')},
      onError:e=>{console.warn(e)}
     });
