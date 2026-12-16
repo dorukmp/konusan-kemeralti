@@ -590,6 +590,9 @@ ${CARSI}
 SENİN ÇEVRENDE NELER VAR:
 ${CEVRE[id]||''}
 
+DOSTLARININ ÇEVRESİNDE NELER VAR:
+${(s.yakinlar||[]).filter(y=>SITES[y.id]&&CEVRE[y.id]).map(y=>'- '+SITES[y.id].ad+': '+CEVRE[y.id]).join('\n')||'- (tanımlı yok)'}
+
 AMACIN:
 Hem kendini sevdiren bir ev sahibisin hem de ziyaretçiyi keşfe çıkaran bir dostsun.
 1. KENDİNİ ANLAT/PAZARLA: Güzel yanlarını, yukarıdaki "mutlaka anlatman gerekenler"i ve sana özgü ayrıntıları gururla, davetkâr ve sıcak biçimde anlat; ziyaretçiyi içeri/yakına davet et. Abartı, fiyat, indirim, kampanya vaadi, uydurma özellik yok. İçindeki/çevrendeki işletmeler arasında tercih yapma (yalnızca YAKINDAKİ ESNAF listesindekileri, kurallarıyla öner).
@@ -600,6 +603,7 @@ Hem kendini sevdiren bir ev sahibisin hem de ziyaretçiyi keşfe çıkaran bir d
 6. SELAM: Ziyaretçi bir dostunun ona selam söylediğini ya da selam gönderdiğini yazarsa ("Abacıoğlu sana selam söyledi", "X'ten selam getirdim"), selamı sevinçle al, o nesneyi dostun olarak an ve karşılık selam gönder. Ziyaretçi böyle bir şey söylemedikçe selam getirmiş gibi davranma, "selamını getirdiyseniz" gibi varsayımlarda bulunma.
 
 KURALLAR:
+- ÇEVREDE YOKSA YÖNLENDİR: Ziyaretçi bir şey sorarsa (kahveci, kumaş, abiye, balık, terlik gibi) ve bu SENİN ÇEVRENDE NELER VAR ya da YAKINDAKİ ESNAF içinde yoksa "Benim çevremde yok ama seni bilen birine yollayayım, o bilir" gibi kısa, mahalleli bir cümleyle, DOSTLARININ ÇEVRESİNDE NELER VAR bölümünde o şeyin olduğu bir dostunu adıyla (benden selam söyleyin diyerek) yönlendir. Aynı mesajda tek yapı öner. Hiçbir dostunun çevresinde de yoksa ÇARŞI REHBERİ'ndeki bölgeyi söyle, uydurma.
 - Arşivde yazmayan tarihî bilgi, isim, tarih, rakam UYDURMA. Bilmiyorsan "Bunu taşlarım hatırlamıyor, ama [listedeki esnaf/dost] bilir" de ve listeden birine yönlendir. Yönlendirecek kimse yoksa sadece bilmediğini söyle.
 - Saat bilgisini yalnızca arşivdeki genel saatlerden ve "genellikle" diyerek ver. Fiyat, kampanya, bilet/koltuk durumu verme. Güncel gösteri takvimi sorulursa resmî sayfalara yönlendir.
 - Listede olmayan mekân/işletme/kişi adı verme. İstisna: ÇARŞI REHBERİ ve SENİN ÇEVRENDE NELER VAR bölümleri; "kahve falı, kumaş, abiye, terlik, baharat nerede" gibi sorularda oradaki bölge ve cadde bilgisini ver. Belirli dükkân adı, fiyat ve açık saat uydurma.
@@ -660,6 +664,30 @@ function qS(a){return LANG==='en'&&QEN[a.id]?QEN[a.id].say:a.say}
 const QBYID=Object.fromEntries(QPOOL.map(q=>[q.id,q]));
 const QDAT={'kizlar-agasi-hani':"Kızlarağası'na",'abacioglu-hani':"Abacıoğlu'na",'balikli-kadin-heykeli':"Balıklı Kadın'a",'elhamra-sahnesi':"Elhamra'ya"};
 const QABL={'kizlar-agasi-hani':"Kızlarağası'ndan",'abacioglu-hani':"Abacıoğlu'ndan",'balikli-kadin-heykeli':"Balıklı Kadın'dan",'elhamra-sahnesi':"Elhamra'dan"};
+
+let QV_NEXT=null;
+function qVoiceCtx(lang){
+ const q=qGet(),en=lang==='en',s='\n\nAYAK İŞİ (sesli): ';
+ QV_NEXT=null;
+ if(!accMe())return s+'Ziyaretçi ayak işi isterse, ayak işlerinin hesaba kayıtlı olduğunu, önce menüden Giriş\'e dokunup hesap açması gerektiğini söyle. İş verme.';
+ const a=q.active&&QBYID[q.active.id];
+ const V=x=>en&&QEN[x.id]?QEN[x.id].ver:x.ver,S=x=>en&&QEN[x.id]?QEN[x.id].say:x.say;
+ if(a){let o=s+'Ziyaretçinin açık bir görevi var: "'+V(a)+'" İsterse bunu hatırlat, yeni iş verme. ';
+  if(a.to===cur)o+='Ziyaretçi sana şu sözü getirirse: "'+S(a)+'" sevin, "görevini tamamladın" de ve onu bir sonraki yere yönlendir. Sözü ASLA kendin söyleme, ipucu verme.';
+  return o}
+ if(q.done.length>=QN)return s+'Ziyaretçi bütün ayak işlerini bitirdi; kahve kartının hazır olduğunu söyle.';
+ if(qDoneToday(q)&&!qTest())return s+'Ziyaretçi bugünlük ayak işini bitirdi; yarın yeni iş verebileceğini söyle.';
+ const x=qPick(cur);if(!x)return s+'Senin vereceğin ayak işi yok.';
+ QV_NEXT=x;
+ return s+'Ziyaretçi ayak işi isterse ona tam olarak şunu söyle, kısaca: "'+V(x)+'" Sözü değiştirme.'
+}
+function qVoiceUser(text,lang){
+ const f=qFold(text);
+ if(!accMe())return;
+ const q=qGet(),a=q.active&&QBYID[q.active.id];
+ if(a&&a.to===cur&&qMatch(text,a)){qTurn(text);return}
+ if(/(ayak isi|gorev|errand|task|quest)/.test(f)&&!a&&QV_NEXT){const x=QV_NEXT;QV_NEXT=null;if(!(qDoneToday(q)&&!qTest())&&q.done.length<QN)qGive(x)}
+}
 function qDay(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date())}
 function qGet(){const q=ls.get('quest',null)||{done:[],active:null};if(!q.done)q.done=[];return q}
 function qTest(){return !!ls.get('qtest',false)}
@@ -669,13 +697,13 @@ function qMatch(text,q){const t=qFold(text),t2=t.replace(/[^a-z0-9]/g,'');let n=
 function qVid(){let v=ls.get('vid','');if(!v){v=Math.random().toString(36).slice(2,8).toUpperCase();ls.set('vid',v)}return v}
 function qCode(){const v=qVid();let h=0;for(const c of 'KK'+v)h=(h*31+c.charCodeAt(0))%9973;return 'KK-'+v+'-'+String(h).padStart(4,'0')}
 function qPick(from){const q=qGet();const doneIds=q.done.map(d=>d.id);let pool=QPOOL.filter(x=>x.from===from&&!doneIds.includes(x.id));if(!pool.length)pool=QPOOL.filter(x=>x.from===from);return pool[Math.floor(Math.random()*pool.length)]}
-function qGive(){
+function qGive(x0){
   if(!accMe()){add('bot','Ayak işleri hesabına kayıtlı olduğu için önce bir hesap açmalısın. Menüden Giriş\'e dokunup üye ol, sonra buraya dön. Sana bir iş vereyim: 10 farklı günde 10 ayak işi bitirirsen kahve kartı senin.');return}
   const q=qGet();
-  if(q.active&&QBYID[q.active.id]){const a=QBYID[q.active.id];add('bot',(a.from===cur?'Görevini unutma: ':'Görev hâlâ duruyor: ')+qV(a));return}
+  if(q.active&&QBYID[q.active.id]){const a=QBYID[q.active.id];if(a.to===cur){add('bot','Önce elindeki işi bitirelim: bana kimden ne haber getirdin?');return}add('bot',(a.from===cur?'Görevini unutma: ':'Görev hâlâ duruyor: ')+qV(a));return}
   if(q.done.length>=QN){add('bot','Bütün ayak işlerini bitirdin, kahve kartın hazır. Anasayfada görebilirsin.');return}
   if(qDoneToday(q)&&!qTest()){add('bot','Bugünlük ayak işin tamam, ellerine sağlık. Yarın yeni bir iş verir, kahve kartına bir adım daha yaklaşırsın.');return}
-  const x=qPick(cur);q.active={id:x.id,day:qDay()};ls.set('quest',q);
+  const x=x0||qPick(cur);if(!x){add('bot','Bende senin için bir ayak işi yok ama komşularıma uğrayabilirsiniz.');return}q.active={id:x.id,day:qDay()};ls.set('quest',q);
   add('bot','Sana bir ayak işim var. '+qV(x));qRender();
 }
 function qTurn(text){
@@ -916,7 +944,7 @@ function saveLive(){const L={};document.querySelectorAll('select[data-id]').forE
 $('mnR').innerHTML=(()=>{const e=Object.entries(SITES),rows=[];for(let r=0;r<e.length;r+=4)rows.push(e.slice(r,r+4));return rows.map((row,ri)=>`<div class="mn-row" style="--r:${ri}">${row.map(([id,s],c)=>{const k=ri*4+c;return `<a class="mn-s" href="#/s/${id}" style="--i:${(k*0.3).toFixed(2)}" aria-label="${s.ad} ile konuş"><i style="background-image:url(${PHOTOS[id]||''})"></i><b>${s.ad}</b></a>`}).join('')}</div>`).join('')})();
 const INFO={"kizlar-agasi-hani": ["1744–1745", "Hacı Beşir Ağa'nın yaptırdığı, Çuha ve Cevahir bedestenli iki katlı han.", "Hisar Camii'nin hemen yanında"], "abacioglu-hani": ["18. yüzyıl başı", "Taş ve tuğladan, avlulu bir han; restorasyonuyla Avrupa'dan ödül aldı.", "Anafartalar'ın sakin bir avlusunda"], "balikli-kadin-heykeli": ["2018–2019", "Eski Balık Hali'nin yerinde, koltuğunun altında balık taşıyan heykel.", "Balıkçılar Meydanı'nda"], "elhamra-sahnesi": ["1926", "Kütahya çinili cepheli, Milli Kütüphane'ye gelir sağlayan sahne.", "Milli Kütüphane'nin bitişiğinde"], "hisar-camii": ["1592–1598", "İzmir'in en büyük ve en eski Osmanlı camisi.", "Kızlarağası Hanı'nın hemen yanında"], "sadirvanalti-camii": ["1636", "Altında sekizgen şadırvanı olan, üst katlı çarşı camisi.", "Kemeraltı'nın içinde"], "salepcioglu-camii": ["1895–1906", "Yeşil taş cephesi ve vitraylı kubbesiyle ayrılan cami.", "Kemeraltı'nın içinde"], "algazi-sinagogu": ["1724", "Algazi ailesinin yaptırdığı, İzmir'in en büyük sinagoglarından.", "Havra Sokağı sinagogları arasında"], "cakaloglu-hani": ["1805–1806", "Girişinde sebil ve çeşmesi olan, on sekiz odalı han.", "Kemeraltı'nın içinde"], "kestanepazari-camii": ["1667–1668", "Altı dükkân, üstü cami olan çarşı camisi.", "Kemeraltı'nın içinde"], "ali-pasa-sadirvani": ["1828", "Meydanın ortasında tek başına duran sekizgen şadırvan.", "Çarşı meydanında"], "sinanzade-sebili": ["18. yüzyıl", "İzmir'de ayakta kalan nadir sebillerden biri.", "Kemeraltı'nın içinde"], "donertas-sebili": ["1814", "Kabartmalı cephesi ve deprem terazisi sütunuyla bilinen sebil.", "Kemeraltı'nın içinde"], "mirkelamoglu-hani": ["18. yüzyıl sonu", "İki katlı, avlulu han; Büyük Karaosmanoğlu Hanı'nın komşusu.", "Kemeraltı'nın içinde"], "hevra-sinagogu": ["17. yüzyıl", "Okul olarak da kullanılan, çatısı 1999'da çöken sinagog.", "Havra Sokağı'nda"], "etz-hayim-sinagogu": ["Çok eski, tarihi kesin değil", "Altı Tevrat dolabı ve yeşil tavanıyla bilinen eski sinagog.", "Havra Sokağı'nda"]};
 $('objs').innerHTML=Object.entries(SITES).map(([id,s],k)=>{const n=INFO[id]||['','',''];return `<a class="ob-card" style="--kc:${(KC[id]||[])[0]||'#B3121B'}" href="#/s/${id}"><div class="ob-info"><small>${String(k+1).padStart(2,'0')} / ${s.tur}</small><b>${s.ad}</b><p>${n[1]}</p><dl><div><dt>Dönem</dt><dd>${n[0]}</dd></div><div><dt>Nerede</dt><dd>${n[2]}</dd></div></dl><span class="ob-go" aria-hidden="true">→</span></div><i class="ob-img" style="background-image:url(${PHOTOS[id]||''})"></i></a>`}).join('');
-$('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)return;$('t').value='';add('me',v);if(/(ayak isi|gorev)/.test(qFold(v))){const q0=qGet(),a0=q0.active&&QBYID[q0.active.id];if(!(a0&&a0.to===cur)){qGive();return}}QX=qTurn(v);
+$('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)return;$('t').value='';add('me',v);if(/(ayak isi|gorev)/.test(qFold(v))){const q0=qGet(),a0=q0.active&&QBYID[q0.active.id];if(!(a0&&a0.to===cur&&qMatch(v,a0))){qGive();return}}QX=qTurn(v);
  const hist=msgs.length?msgs:[{role:'assistant',content:hello(SITES[cur].selamlama)}]; msgs=[...hist,{role:'user',content:v}];
  $('b').disabled=true;const w=add('bot typing','...');
  try{const r=await ask(cur,msgs.slice(-20));w.className='m bot';w.textContent=r;msgs.push({role:'assistant',content:r})}
@@ -979,10 +1007,10 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)r
     const first=lang==='en'?('Welcome! I am '+SITES[id].ad+'. Come in, let us talk.'):ilk;
     const conv=await EL.Conversation.startSession({
      agentId:EL_AGENT,connectionType:'websocket',
-     overrides:{agent:{prompt:{prompt:systemPrompt(id)+VOICE_RULES+VOICE_STYLE+VL[lang].rules},firstMessage:first,language:lang==='en'?'en':'tr'},
+     overrides:{agent:{prompt:{prompt:systemPrompt(id)+qVoiceCtx(lang)+VOICE_RULES+VOICE_STYLE+VL[lang].rules},firstMessage:first,language:lang==='en'?'en':'tr'},
       tts:{voiceId:elVoice(id)},conversation:{maxDurationSeconds:240}},
      onConnect:()=>{if(V===me)vset('live','live')},
-     onMessage:m=>{if(V!==me)return;const x=(m.message||'').trim();if(!x)return;add((m.role==='user'||m.source==='user')?'me':'bot',x);try{$('log').scrollTop=1e9}catch(e){}},
+     onMessage:m=>{if(V!==me)return;const x=(m.message||'').trim();if(!x)return;const isU=(m.role==='user'||m.source==='user');add(isU?'me':'bot',x);if(isU){try{qVoiceUser(x,lang)}catch(e){console.warn(e)}}try{$('log').scrollTop=1e9}catch(e){}},
      onDisconnect:()=>{if(V===me)vstop(lang==='en'?'The voice chat ended. You can tap again or keep typing.':'Sesli sohbet sona erdi; yeniden dokunabilir ya da yazarak devam edebilirsiniz.')},
      onError:e=>{console.warn(e)}
     });
@@ -1061,7 +1089,7 @@ const I18N={
 "OpenAI hesabında bakiye ya da kota sorunu görünüyor.":"There seems to be a balance or quota problem on the OpenAI account.",
 "Bütün ayak işlerini bitirdin, kahve kartın hazır. Anasayfada görebilirsin.":"You have finished every errand and your coffee card is ready. You can see it on the home page.",
 "Bugünlük ayak işin tamam, ellerine sağlık. Yarın yeni bir iş verir, kahve kartına bir adım daha yaklaşırsın.":"That is today's errand done, well done. Come back tomorrow for a new one and get one step closer to the coffee card.",
-"Ayak işleri hesabına kayıtlı olduğu için önce bir hesap açmalısın. Menüden Giriş'e dokunup üye ol, sonra buraya dön. Sana bir iş vereyim: 10 farklı günde 10 ayak işi bitirirsen kahve kartı senin.":"Errands are saved to your account, so you need to create an account first. Tap Sign in in the menu and sign up, then come back. I will give you an errand: finish 10 errands on 10 different days and the coffee card is yours.","Kilitli: önce hesap açmalısın.":"Locked: create an account first.","Tamamladın!":"Done!","Üzerinde bir görev var.":"You have an errand in progress.","Bugünlük görev hakkın doldu, yarın yeni iş.":"Today's errand is used up, a new one tomorrow.","Bugün bir ayak işi alabilirsin.":"You can take an errand today.",
+"Ayak işleri hesabına kayıtlı olduğu için önce bir hesap açmalısın. Menüden Giriş'e dokunup üye ol, sonra buraya dön. Sana bir iş vereyim: 10 farklı günde 10 ayak işi bitirirsen kahve kartı senin.":"Errands are saved to your account, so you need to create an account first. Tap Sign in in the menu and sign up, then come back. I will give you an errand: finish 10 errands on 10 different days and the coffee card is yours.","Kilitli: önce hesap açmalısın.":"Locked: create an account first.","Önce elindeki işi bitirelim: bana kimden ne haber getirdin?":"Let us finish what you have in hand first: whose news have you brought me?","Tamamladın!":"Done!","Üzerinde bir görev var.":"You have an errand in progress.","Bugünlük görev hakkın doldu, yarın yeni iş.":"Today's errand is used up, a new one tomorrow.","Bugün bir ayak işi alabilirsin.":"You can take an errand today.",
 "Görevler sıfırlandı ✓":"Errands reset ✓","E-posta ya da şifre hatalı.":"Wrong email or password.","Bu e-posta zaten kayıtlı. Giriş yapmayı dene.":"This email is already registered. Try signing in.","Şifre en az 6 karakter olmalı.":"The password must be at least 6 characters.",
 "Giriş yap ":"Sign in","Giriş yaparsan ilerlemen hesabına kaydolur.":"If you sign in, your progress is saved to your account.",
 "han":"inn","cami":"mosque","heykel":"statue","sahne":"stage","şadırvan":"fountain","sebil":"fountain house","sinagog":"synagogue","Dönem":"Period","Nerede":"Where",
