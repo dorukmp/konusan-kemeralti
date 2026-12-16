@@ -100,7 +100,7 @@ body[data-r=s] #bar{display:none}
 .tl-R{clip-path:var(--R);color:#0B0B0B}
 .ht{position:absolute;left:clamp(16px,3.2vw,56px);top:clamp(24px,7svh,80px);margin:0;font:700 clamp(2.2rem,min(6.4vw,17svh),7rem)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap}
 .tl-M .ht,.tl-R .ht{position:absolute}
-.hsub{position:absolute;left:clamp(16px,3.2vw,56px);bottom:clamp(24px,6svh,64px);margin:0;max-width:min(26rem,34vw);font:italic 600 clamp(1.35rem,2.1vw,2rem)/1.2 'Cormorant KK',Georgia,serif;letter-spacing:.005em;color:#EBD9CC}
+.hsub{position:absolute;left:clamp(16px,3.2vw,56px);bottom:clamp(24px,6svh,64px);margin:0;max-width:min(26rem,34vw);font:italic 600 clamp(1.35rem,2.1vw,2rem)/1.2 'Cormorant KK',Georgia,serif;letter-spacing:.005em;color:#fff}
 .h2-play{position:absolute;z-index:5;left:56%;top:64%;transform:translate(-50%,-50%) scale(.85);width:104px;height:104px;border-radius:50%;border:0;background:#FF4A52;color:#0F0F0F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;opacity:0;transition:opacity .25s,transform .25s,background-color .15s}
 .h2-play .ic{fill:currentColor;stroke:none;width:30px;height:30px;margin-left:4px}
 .h2-play span{font:700 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.18em}
@@ -254,8 +254,8 @@ body[data-r=s] #bar{display:none}
  .mn-R{display:none!important}
  .mn-L{bottom:0;top:0;padding:calc(var(--tb,0px) + 24px) 16px 28px;justify-content:center;clip-path:polygon(0 0,100% 0,100% 0,0 0)}
  #mnu.on .mn-L{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
- .mn-nav a{font-size:clamp(44px,15vw,84px);line-height:.94;white-space:nowrap}
- .mn-tag{display:block;left:16px;bottom:28px;font-size:24px}
+ .mn-nav a{font-size:clamp(48px,17vw,92px);line-height:.94;white-space:nowrap}
+ .mn-tag{display:block;left:16px;bottom:28px;font-size:28px}
 }
 @media (max-width:760px){.hsub{font-size:clamp(1.3rem,5.6vw,1.9rem)}}
 
@@ -275,6 +275,8 @@ body[data-r=s] #bar{display:none}
 #chatv #chips button:hover{border-color:var(--orlo);color:var(--orlo)}
 #chatv .m.bot{background:color-mix(in srgb,var(--or) 24%,#fff);border-color:color-mix(in srgb,var(--or) 40%,#fff);border-left-color:var(--or)}
 #chatv #cav,#chatv .row .av{filter:url(#kcduo)}
+
+.ob-info small,.ob-info dt,.ob-info b,.ob-go{color:var(--kc,#B3121B)}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20width%3D%27256%27%20height%3D%27256%27%20rx%3D%2752%27%20fill%3D%27%23F0222C%27/%3E%3Cpath%20fill%3D%27%23F8EEE8%27%20fill-rule%3D%27evenodd%27%20transform%3D%27translate%2849%2031%29%20scale%28.9%29%20translate%28-40%20-16%29%27%20d%3D%27M40%20104A88%2088%200%200%201%20216%20104L216%20184L152%20184L104%20232L112%20184L40%20184Z%20M92%20155L92%2098A36%2036%200%200%201%20164%2098L164%20155Z%27/%3E%3C/svg%3E">
 </head>
@@ -833,7 +835,7 @@ function saveLive(){const L={};document.querySelectorAll('select[data-id]').forE
 {const n=document.getElementById('ncnt');if(n)n.textContent=String(Object.keys(SITES).length).padStart(2,'0')+' mahalleli'}
 $('mnR').innerHTML=(()=>{const e=Object.entries(SITES),rows=[];for(let r=0;r<e.length;r+=4)rows.push(e.slice(r,r+4));return rows.map((row,ri)=>`<div class="mn-row" style="--r:${ri}">${row.map(([id,s],c)=>{const k=ri*4+c;return `<a class="mn-s" href="#/s/${id}" style="--i:${(k*0.3).toFixed(2)}" aria-label="${s.ad} ile konuş"><i style="background-image:url(${PHOTOS[id]||''})"></i><b>${s.ad}</b></a>`}).join('')}</div>`).join('')})();
 const INFO={"kizlar-agasi-hani": ["1744–1745", "Hacı Beşir Ağa'nın yaptırdığı, Çuha ve Cevahir bedestenli iki katlı han.", "Hisar Camii'nin hemen yanında"], "abacioglu-hani": ["18. yüzyıl başı", "Taş ve tuğladan, avlulu bir han; restorasyonuyla Avrupa'dan ödül aldı.", "Anafartalar'ın sakin bir avlusunda"], "balikli-kadin-heykeli": ["2018–2019", "Eski Balık Hali'nin yerinde, koltuğunun altında balık taşıyan heykel.", "Balıkçılar Meydanı'nda"], "elhamra-sahnesi": ["1926", "Kütahya çinili cepheli, Milli Kütüphane'ye gelir sağlayan sahne.", "Milli Kütüphane'nin bitişiğinde"], "hisar-camii": ["1592–1598", "İzmir'in en büyük ve en eski Osmanlı camisi.", "Kızlarağası Hanı'nın hemen yanında"], "sadirvanalti-camii": ["1636", "Altında sekizgen şadırvanı olan, üst katlı çarşı camisi.", "Kemeraltı'nın içinde"], "salepcioglu-camii": ["1895–1906", "Yeşil taş cephesi ve vitraylı kubbesiyle ayrılan cami.", "Kemeraltı'nın içinde"], "algazi-sinagogu": ["1724", "Algazi ailesinin yaptırdığı, İzmir'in en büyük sinagoglarından.", "Havra Sokağı sinagogları arasında"], "cakaloglu-hani": ["1805–1806", "Girişinde sebil ve çeşmesi olan, on sekiz odalı han.", "Kemeraltı'nın içinde"], "kestanepazari-camii": ["1667–1668", "Altı dükkân, üstü cami olan çarşı camisi.", "Kemeraltı'nın içinde"], "ali-pasa-sadirvani": ["1828", "Meydanın ortasında tek başına duran sekizgen şadırvan.", "Çarşı meydanında"], "sinanzade-sebili": ["18. yüzyıl", "İzmir'de ayakta kalan nadir sebillerden biri.", "Kemeraltı'nın içinde"], "donertas-sebili": ["1814", "Kabartmalı cephesi ve deprem terazisi sütunuyla bilinen sebil.", "Kemeraltı'nın içinde"], "mirkelamoglu-hani": ["18. yüzyıl sonu", "İki katlı, avlulu han; Büyük Karaosmanoğlu Hanı'nın komşusu.", "Kemeraltı'nın içinde"], "hevra-sinagogu": ["17. yüzyıl", "Okul olarak da kullanılan, çatısı 1999'da çöken sinagog.", "Havra Sokağı'nda"], "etz-hayim-sinagogu": ["Çok eski, tarihi kesin değil", "Altı Tevrat dolabı ve yeşil tavanıyla bilinen eski sinagog.", "Havra Sokağı'nda"]};
-$('objs').innerHTML=Object.entries(SITES).map(([id,s],k)=>{const n=INFO[id]||['','',''];return `<a class="ob-card" href="#/s/${id}"><div class="ob-info"><small>${String(k+1).padStart(2,'0')} / ${s.tur}</small><b>${s.ad}</b><p>${n[1]}</p><dl><div><dt>Dönem</dt><dd>${n[0]}</dd></div><div><dt>Nerede</dt><dd>${n[2]}</dd></div></dl><span class="ob-go" aria-hidden="true">→</span></div><i class="ob-img" style="background-image:url(${PHOTOS[id]||''})"></i></a>`}).join('');
+$('objs').innerHTML=Object.entries(SITES).map(([id,s],k)=>{const n=INFO[id]||['','',''];return `<a class="ob-card" style="--kc:${(KC[id]||[])[0]||'#B3121B'}" href="#/s/${id}"><div class="ob-info"><small>${String(k+1).padStart(2,'0')} / ${s.tur}</small><b>${s.ad}</b><p>${n[1]}</p><dl><div><dt>Dönem</dt><dd>${n[0]}</dd></div><div><dt>Nerede</dt><dd>${n[2]}</dd></div></dl><span class="ob-go" aria-hidden="true">→</span></div><i class="ob-img" style="background-image:url(${PHOTOS[id]||''})"></i></a>`}).join('');
 $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('t').value.trim();if(!v)return;$('t').value='';add('me',v);if(/(ayak isi|gorev)/.test(qFold(v))){const q0=qGet(),a0=q0.active&&QBYID[q0.active.id];if(!(a0&&a0.to===cur)){qGive();return}}QX=qTurn(v);
  const hist=msgs.length?msgs:[{role:'assistant',content:hello(SITES[cur].selamlama)}]; msgs=[...hist,{role:'user',content:v}];
  $('b').disabled=true;const w=add('bot typing','...');
