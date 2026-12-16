@@ -626,33 +626,33 @@ async function ask(id, msgs){
 let QX='';
 const QN=10;
 const QPOOL=[
- {id:"k-a",from:"kizlar-agasi-hani",to:"abacioglu-hani",ver:"Komşum Abacıoğlu'na git ve söyle: Hacı Beşir Ağa'nın selamı var!",say:"Hacı Beşir Ağa'nın selamı var.",keys:["besir", "selam"]},
- {id:"k-b",from:"kizlar-agasi-hani",to:"balikli-kadin-heykeli",ver:"Dostum Balıklı Kadın'a git ve şunu bilmece gibi ilet: Bir avluda iki kapalı çarşı, biri Çuha biri Cevahir.",say:"Bir avluda iki bedesten: biri Çuha, biri Cevahir.",keys:["cuha", "cevahir", "bedesten"]},
- {id:"k-e",from:"kizlar-agasi-hani",to:"elhamra-sahnesi",ver:"Elhamra'ya git ve ona de ki: Hisar Camii önde, han arkada; ikimiz birbirimizi tamamlarız.",say:"Cami önde, han arkada: Hisar'la ben birbirimizi tamamlarız.",keys:["hisar", "tamamlar", "cami"]},
- {id:"a-k",from:"abacioglu-hani",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git ve söyle: Dokuz odam, yedi mahzenim vardı; bugüne iki kanadım kaldı.",say:"Dokuz odam, yedi mahzenim vardı; iki kanadım kaldı.",keys:["dokuz", "yedi", "mahzen", "kanat"]},
- {id:"a-b",from:"abacioglu-hani",to:"balikli-kadin-heykeli",ver:"Balıklı Kadın'a git ve ilet: Anafartalar gürültülü, ama benim avlum sakin.",say:"Anafartalar gürültülü, avlum sakin.",keys:["anafartalar", "avlu", "sakin"]},
- {id:"a-e",from:"abacioglu-hani",to:"elhamra-sahnesi",ver:"Elhamra'ya git ve şunu bilmece gibi sor: Kesme taş, kaba taş, tuğla; iki kat, asimetrik plan. Ben kimim?",say:"Kesme taş, kaba taş, tuğla; iki kat, asimetrik plan.",keys:["tugla", "asimetrik", "kesme", "kaba tas"]},
- {id:"b-a",from:"balikli-kadin-heykeli",to:"abacioglu-hani",ver:"Abacıoğlu'na git ve söyle: Koltuğumun altında koca balık var, ben kimim?",say:"Koltuğumun altında koca balık var.",keys:["koltug", "balik"]},
- {id:"b-k",from:"balikli-kadin-heykeli",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git ve ilet: Eskiden Balık Hali'ydim, şimdi çarşı meydanıyım.",say:"Eskiden Balık Hali'ydim, şimdi çarşı meydanıyım.",keys:["hali", "carsi", "meydan"]},
- {id:"b-e",from:"balikli-kadin-heykeli",to:"elhamra-sahnesi",ver:"Elhamra'ya git ve de ki: Halk bana Balıklı Kadın der, herkes bende buluşur.",say:"Halk bana Balıklı Kadın der, herkes bende buluşur.",keys:["balikli", "halk", "bulus"]},
- {id:"e-k",from:"elhamra-sahnesi",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git ve söyle: Yanımdaki kütüphaneye gelir olayım diye doğdum, mimarım Tahsin Sermet.",say:"Kütüphaneye gelir olayım diye doğdum; mimarım Tahsin Sermet.",keys:["kutuphane", "tahsin", "sermet", "1926"]},
- {id:"e-a",from:"elhamra-sahnesi",to:"abacioglu-hani",ver:"Abacıoğlu'na git ve bilmece sor: Cephemde iki renk dalgalanır, biri gökyüzü biri deniz: turkuaz ve kobalt.",say:"Cephemde iki renk dalgalanır: turkuaz ve kobalt.",keys:["turkuaz", "kobalt", "cini"]},
- {id:"e-b",from:"elhamra-sahnesi",to:"balikli-kadin-heykeli",ver:"Balıklı Kadın'a git ve ilet: İçimde fresk var, iki de Atatürk portresi.",say:"İçimde fresk var, iki de Atatürk portresi.",keys:["fresk", "portre", "ataturk", "kalmuk"]}
+ {id:"k-a",from:"kizlar-agasi-hani",to:"abacioglu-hani",ver:"Abacıoğlu'na git, söyle: Hacı Beşir Ağa'nın selamı var.",say:"Hacı Beşir Ağa'nın selamı var.",keys:["besir", "selam"]},
+ {id:"k-b",from:"kizlar-agasi-hani",to:"balikli-kadin-heykeli",ver:"Balıklı Kadın'a git, şunu ilet: Çuha ile Cevahir, avlumda iki kardeş.",say:"Çuha ile Cevahir, avlumda iki kardeş.",keys:["cuha", "cevahir"]},
+ {id:"k-e",from:"kizlar-agasi-hani",to:"elhamra-sahnesi",ver:"Elhamra'ya git, şunu ilet: Biri cami biri han, Hisar'la ben bir tamam.",say:"Biri cami biri han, Hisar'la ben bir tamam.",keys:["hisar", "cami", "tamam"]},
+ {id:"a-k",from:"abacioglu-hani",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git, söyle: Dokuz oda, yedi mahzen, kaldı geriye iki kanat.",say:"Dokuz oda, yedi mahzen, kaldı geriye iki kanat.",keys:["dokuz", "yedi", "mahzen", "kanat"]},
+ {id:"a-b",from:"abacioglu-hani",to:"balikli-kadin-heykeli",ver:"Balıklı Kadın'a git, şunu ilet: Anafartalar gürler, avlum sakin kalır.",say:"Anafartalar gürler, avlum sakin kalır.",keys:["anafartalar", "avlu", "sakin"]},
+ {id:"a-e",from:"abacioglu-hani",to:"elhamra-sahnesi",ver:"Elhamra'ya git, şu bilmeceyi sor: Kesme taş, kaba taş, tuğla; planım eğri büğrü, kimim ben?",say:"Kesme taş, kaba taş, tuğla; planım eğri büğrü, kimim ben?",keys:["kesme", "tugla", "kaba tas"]},
+ {id:"b-a",from:"balikli-kadin-heykeli",to:"abacioglu-hani",ver:"Abacıoğlu'na git, şu bilmeceyi sor: Koltuk altında balık taşırım, kimim ben?",say:"Koltuk altında balık taşırım, kimim ben?",keys:["koltuk", "balik"]},
+ {id:"b-k",from:"balikli-kadin-heykeli",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git, şunu ilet: Dünün Balık Hali, bugünün meydanı.",say:"Dünün Balık Hali, bugünün meydanı.",keys:["hali", "meydan"]},
+ {id:"b-e",from:"balikli-kadin-heykeli",to:"elhamra-sahnesi",ver:"Elhamra'ya git, şunu ilet: Halkın dilinde Balıklı Kadın, buluşma noktası.",say:"Halkın dilinde Balıklı Kadın, buluşma noktası.",keys:["balikli", "bulusma"]},
+ {id:"e-k",from:"elhamra-sahnesi",to:"kizlar-agasi-hani",ver:"Kızlarağası'na git, söyle: Kütüphaneye gelir, mimarı Tahsin Sermet.",say:"Kütüphaneye gelir, mimarı Tahsin Sermet.",keys:["kutuphane", "tahsin", "sermet"]},
+ {id:"e-a",from:"elhamra-sahnesi",to:"abacioglu-hani",ver:"Abacıoğlu'na git, şu bilmeceyi sor: Cephemde iki renk: biri turkuaz, biri kobalt. Kimim ben?",say:"Cephemde iki renk: biri turkuaz, biri kobalt. Kimim ben?",keys:["turkuaz", "kobalt"]},
+ {id:"e-b",from:"elhamra-sahnesi",to:"balikli-kadin-heykeli",ver:"Balıklı Kadın'a git, şunu ilet: İçimde fresk, iki de Atatürk.",say:"İçimde fresk, iki de Atatürk.",keys:["fresk", "ataturk"]}
 ];
 
 const QEN={
-"k-a":{ver:"Go to my neighbour Abacıoğlu and say: Hacı Beşir Ağa sends his greetings!",say:"Hacı Beşir Ağa sends his greetings.",keys:["besir", "greet", "hello", "regards"]},
-"k-b":{ver:"Go to my friend the Fish Woman and tell her this riddle: one courtyard, two covered markets, one Çuha and one Cevahir.",say:"One courtyard, two covered markets: one Çuha, one Cevahir.",keys:["cuha", "cevahir", "covered", "market"]},
-"k-e":{ver:"Go to Elhamra and tell her: the Hisar Mosque stands in front and the inn behind, and we complete each other.",say:"Mosque in front, inn behind: the Hisar Mosque and I complete each other.",keys:["hisar", "mosque", "complete"]},
-"a-k":{ver:"Go to Kızlarağası and say: I had nine rooms and seven cellars, and today only two of my wings remain.",say:"I had nine rooms and seven cellars; two wings remain.",keys:["nine", "seven", "cellar", "wing", "room"]},
-"a-b":{ver:"Go to the Fish Woman and tell her: Anafartalar is loud, but my courtyard is calm.",say:"Anafartalar is loud, my courtyard is calm.",keys:["anafartalar", "courtyard", "calm", "quiet"]},
-"a-e":{ver:"Go to Elhamra and ask this riddle: cut stone, rough stone, brick; two storeys, an uneven plan. Who am I?",say:"Cut stone, rough stone, brick; two storeys, an asymmetrical plan.",keys:["brick", "asymmetric", "cut stone", "rough stone", "uneven"]},
-"b-a":{ver:"Go to Abacıoğlu and say: there is a big fish under my arm. Who am I?",say:"There is a big fish under my arm.",keys:["arm", "fish"]},
-"b-k":{ver:"Go to Kızlarağası and tell him: I used to be the Fish Market, now I am a bazaar square.",say:"I used to be the Fish Market, now I am a bazaar square.",keys:["market", "square", "bazaar"]},
-"b-e":{ver:"Go to Elhamra and say: people call me the Fish Woman, and everyone meets at my side.",say:"People call me the Fish Woman, and everyone meets at my side.",keys:["fish woman", "people", "meet"]},
-"e-k":{ver:"Go to Kızlarağası and say: I was born to earn money for the library next to me, and my architect is Tahsin Sermet.",say:"I was born to earn money for the library; my architect is Tahsin Sermet.",keys:["library", "tahsin", "sermet", "1926"]},
-"e-a":{ver:"Go to Abacıoğlu and ask this riddle: two colours ripple on my facade, one sky and one sea: turquoise and cobalt.",say:"Two colours ripple on my facade: turquoise and cobalt.",keys:["turquoise", "cobalt", "tile"]},
-"e-b":{ver:"Go to the Fish Woman and tell her: inside me there are frescoes and two portraits of Atatürk.",say:"Inside me there are frescoes and two portraits of Atatürk.",keys:["fresco", "portrait", "ataturk", "kalmuk"]}
+"k-a":{ver:"Go to Abacıoğlu and say: Hacı Beşir Ağa sends his greetings.",say:"Hacı Beşir Ağa sends his greetings.",keys:["besir", "greet", "regards", "hello"]},
+"k-b":{ver:"Go to the Fish Woman and say: Çuha and Cevahir, two sisters in my yard.",say:"Çuha and Cevahir, two sisters in my yard.",keys:["cuha", "cevahir"]},
+"k-e":{ver:"Go to Elhamra and say: One a mosque, one an inn, Hisar and I make a whole.",say:"One a mosque, one an inn, Hisar and I make a whole.",keys:["hisar", "mosque", "whole", "complete"]},
+"a-k":{ver:"Go to Kızlarağası and say: Nine rooms, seven cellars, two wings left to see.",say:"Nine rooms, seven cellars, two wings left to see.",keys:["nine", "seven", "cellar", "wing"]},
+"a-b":{ver:"Go to the Fish Woman and say: Anafartalar roars, my courtyard stays calm.",say:"Anafartalar roars, my courtyard stays calm.",keys:["anafartalar", "courtyard", "calm", "quiet"]},
+"a-e":{ver:"Go to Elhamra and ask this riddle: Cut stone, rough stone, brick; my plan is crooked, who am I?",say:"Cut stone, rough stone, brick; my plan is crooked, who am I?",keys:["cut stone", "rough stone", "brick"]},
+"b-a":{ver:"Go to Abacıoğlu and ask this riddle: I carry fish under my arm, who am I?",say:"I carry fish under my arm, who am I?",keys:["fish", "arm"]},
+"b-k":{ver:"Go to Kızlarağası and say: Yesterday's Fish Market, today's square.",say:"Yesterday's Fish Market, today's square.",keys:["market", "square"]},
+"b-e":{ver:"Go to Elhamra and say: On people's lips the Fish Woman, the meeting point.",say:"On people's lips the Fish Woman, the meeting point.",keys:["fish woman", "meeting"]},
+"e-k":{ver:"Go to Kızlarağası and say: Income for the library, architect Tahsin Sermet.",say:"Income for the library, architect Tahsin Sermet.",keys:["library", "tahsin", "sermet"]},
+"e-a":{ver:"Go to Abacıoğlu and ask this riddle: Two colours on my face: turquoise and cobalt. Who am I?",say:"Two colours on my face: turquoise and cobalt. Who am I?",keys:["turquoise", "cobalt"]},
+"e-b":{ver:"Go to the Fish Woman and say: Frescoes inside, and two Atatürks.",say:"Frescoes inside, and two Atatürks.",keys:["fresco", "ataturk"]}
 };
 const QNEN={'kizlar-agasi-hani':'Kızlarağası','abacioglu-hani':'Abacıoğlu','balikli-kadin-heykeli':'the Fish Woman','elhamra-sahnesi':'Elhamra'};
 function qV(a){return LANG==='en'&&QEN[a.id]?QEN[a.id].ver:a.ver}
