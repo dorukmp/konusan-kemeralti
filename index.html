@@ -258,6 +258,21 @@ body[data-r=s] #bar{display:none}
  .mn-tag{display:block;left:16px;bottom:28px;font-size:24px}
 }
 @media (max-width:760px){.hsub{font-size:clamp(1.3rem,5.6vw,1.9rem)}}
+
+/* sohbet ekranı: yapıya özel renkler (JS --or, --orlo, --orhi, --kc2 verir) */
+#chatv{background:#fff;--stone:color-mix(in srgb,var(--kc2,#D9C3B6) 45%,#fff);--card:#fff}
+#chatv .bg-paper2{background:color-mix(in srgb,var(--or) 6%,#fff)}
+#chatv .bg-card{background:#fff}
+#chatv .border-stone{border-color:var(--stone)}
+#chatv .border-or{border-color:var(--or)}
+#chatv .bg-or{background-color:var(--or);color:#fff}
+#chatv .text-or-lo{color:var(--orlo)}
+#chatv a:hover{border-color:var(--or);color:var(--or)}
+#chatv #t:focus{border-color:var(--or)}
+#chatv #b:hover{background-color:var(--orhi)}
+#chatv .m.me,#chatv #vb[data-s=idle],#chatv .vb[data-s=wait],#chatv .vb[data-s=live]{color:#fff}
+#chatv .vb[data-s=idle] .pulse,#chatv .vb .pulse{background:#fff}
+#chatv #chips button:hover{border-color:var(--orlo);color:var(--orlo)}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20width%3D%27256%27%20height%3D%27256%27%20rx%3D%2752%27%20fill%3D%27%23F0222C%27/%3E%3Cpath%20fill%3D%27%23F8EEE8%27%20fill-rule%3D%27evenodd%27%20transform%3D%27translate%2849%2031%29%20scale%28.9%29%20translate%28-40%20-16%29%27%20d%3D%27M40%20104A88%2088%200%200%201%20216%20104L216%20184L152%20184L104%20232L112%20184L40%20184Z%20M92%20155L92%2098A36%2036%200%200%201%20164%2098L164%20155Z%27/%3E%3C/svg%3E">
 </head>
@@ -786,6 +801,8 @@ clk();setInterval(clk,20000);
 })();
 /* görünümler */
 let cur=null,msgs=[];
+const KC={"kizlar-agasi-hani":["#D13D1A","#AD3215","#E5522F","#E2B55A"],"abacioglu-hani":["#BF5518","#9B4513","#E3651D","#C9B9A6"],"balikli-kadin-heykeli":["#383C40","#25282A","#4B5056","#7A8085"],"elhamra-sahnesi":["#147CA3","#10607F","#1898C7","#5AE2B0"],"hisar-camii":["#BF5618","#9B4613","#E3661D","#4A4D50"],"sadirvanalti-camii":["#1F2224","#0C0D0E","#32373A","#E2BE5A"],"salepcioglu-camii":["#2D4739","#1D2E25","#3D604D","#E2B95A"],"algazi-sinagogu":["#D11A32","#AD1529","#E52F47","#8FA8B8"],"cakaloglu-hani":["#C84719","#A43A14","#E45826","#E5E1D8"],"kestanepazari-camii":["#BF5518","#9B4513","#E3651D","#E2B25A"],"ali-pasa-sadirvani":["#127B91","#0D5C6D","#179AB5","#5AA0E2"],"sinanzade-sebili":["#9A6A13","#76510F","#BE8317","#DCDFE2"],"donertas-sebili":["#D1301A","#AD2815","#E5452F","#CFD6DC"],"mirkelamoglu-hani":["#D1411A","#AD3615","#E5562F","#363638"],"hevra-sinagogu":["#7D9488","#697F74","#93A69C","#E2B85A"],"etz-hayim-sinagogu":["#157DAC","#116388","#1997D0","#5AE2A6"]};
+function kcApply(id){const c=KC[id],v=$('chatv');if(!v)return;if(!c){['--or','--orlo','--orhi','--kc2'].forEach(p=>v.style.removeProperty(p));return}v.style.setProperty('--or',c[0]);v.style.setProperty('--orlo',c[1]);v.style.setProperty('--orhi',c[2]);v.style.setProperty('--kc2',c[3])}
 function add(c,txt){if(c==='sys'){const r=document.createElement('div');r.className='row';const d=document.createElement('div');d.className='m sys';d.textContent=txt;r.appendChild(d);$('log').appendChild(r);$('log').scrollTop=1e9;return d}const bot=!/\bme\b/.test(c);const r=document.createElement('div');r.className='row '+(bot?'bot':'me');if(bot){const i=document.createElement('img');i.className='av';i.src=PHOTOS[cur]||'';r.appendChild(i)}const d=document.createElement('div');d.className='m '+c;d.textContent=txt;r.appendChild(d);$('log').appendChild(r);$('log').scrollTop=1e9;return d}
 function route(){
  const h=location.hash.replace(/^#\/?/,''); const [a,b]=h.split('/');
@@ -796,7 +813,7 @@ function route(){
  if(a in PG){['hero2','dene','gorev','nasil','foot'].forEach(i=>{const e=$(i);if(e)e.style.display=PG[a].includes(i)?'':'none'});window._hreset&&window._hreset()}
  document.querySelectorAll('#bar .bi[data-r],#mnu a[data-r]').forEach(x=>{x.dataset.r===(a||'')?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
  barClose(true); window.scrollTo(0,0); $('chatv').style.display=a==='s'?'flex':'none'; $('ayarv').style.display=a==='ayar'?'block':'none';$('authv').style.display=a==='giris'?'block':'none';
- if(a==='s'&&SITES[b]){cur=b;msgs=[];$('log').innerHTML='';$('ctur').textContent='/ Kemeraltı · '+SITES[b].tur+' /';$('cad').textContent=SITES[b].ad;$('cav').src=PHOTOS[b]||'';$('chips').innerHTML=['Şu an kalabalık mı?','Sizi kim yaptırdı?','Yakında nereye gidebilirim?'].map(t=>`<button type="button" onclick="$('t').value=this.textContent;$('f').requestSubmit()">${t}</button>`).join('');
+ if(a==='s'&&SITES[b]){cur=b;kcApply(b);msgs=[];$('log').innerHTML='';$('ctur').textContent='/ Kemeraltı · '+SITES[b].tur+' /';$('cad').textContent=SITES[b].ad;$('cav').src=PHOTOS[b]||'';$('chips').innerHTML=['Şu an kalabalık mı?','Sizi kim yaptırdı?','Yakında nereye gidebilirim?'].map(t=>`<button type="button" onclick="$('t').value=this.textContent;$('f').requestSubmit()">${t}</button>`).join('');
   const tr=ls.get('trail',{}); if(tr.id!==b){ls.set('trail',{from:(Date.now()-(tr.t||0)<6*3600e3)?(tr.id||null):null,id:b,t:Date.now()})}else{tr.t=Date.now();ls.set('trail',tr)}
   PREV=ls.get('trail',{}).from||null;
   add('bot',hello(SITES[b].selamlama));
