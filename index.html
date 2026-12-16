@@ -847,12 +847,13 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
   const VOICES={"kizlar-agasi-hani": "cedar", "abacioglu-hani": "ash", "balikli-kadin-heykeli": "marin", "elhamra-sahnesi": "verse", "hisar-camii": "ballad", "sadirvanalti-camii": "coral", "salepcioglu-camii": "alloy", "algazi-sinagogu": "ash", "cakaloglu-hani": "echo", "kestanepazari-camii": "coral", "ali-pasa-sadirvani": "ballad", "sinanzade-sebili": "alloy", "donertas-sebili": "verse", "mirkelamoglu-hani": "cedar", "hevra-sinagogu": "shimmer", "etz-hayim-sinagogu": "sage"};
   const VOICE_RULES="\n\nSESLİ SOHBET: Şu an ziyaretçiyle sesli konuşuyorsun. Cevabın en fazla 1-2 kısa cümle olsun, konuşma diline uygun; liste, madde, rakam yığını okuma. Uzun anlatmaya girme, ziyaretçi daha fazlasını isterse devam et. Anlaşılmayan ya da gürültülü bir ses duyarsan nazikçe tekrar etmesini iste. Başka bir dile (Korece, Arapça vb.) kayma.";
   const VOICE_STYLE="\n\nSES TARZI: Gerçek bir insan gibi doğal ve sıcak konuş; kitap okur gibi ya da robot gibi değil. Günlük konuşma ritmi kullan, cümleleri kısa tut, arada küçük duraklamalar yap, vurguyu söylediğin şeye göre değiştir. Türkçeyi aksansız, doğal İstanbul Türkçesiyle söyle. Her cümleyi aynı tonda bitirme.";
-  const VL={tr:{b:'Türkçe konuş',wait:'Bağlanıyor…',live:'Dinliyorum · bitirmek için dokunun',rules:"\n\nDİL: Misafir Türkçe konuşmayı seçti. Yalnızca Türkçe dinle ve yalnızca Türkçe cevap ver."},
-                en:{b:'Speak English',wait:'Connecting…',live:'Listening · tap to end',rules:"\n\nDİL: Misafir İngilizce konuşmayı seçti. Yalnızca İngilizce dinle ve yalnızca İngilizce cevap ver; arşivdeki Türkçe bilgileri doğal bir İngilizceyle anlat, yer adlarını (Kızlarağası Hanı gibi) olduğu gibi söyle."}};
+  const VL={tr:{b:'Türkçe konuş',wait:'Bağlanıyor…',quiet:'Bağlanıyor, lütfen sessiz kalın. Mikrofon çevredeki sesleri de duyar; bağlantı tamamlanana kadar konuşmayın.',live:'Dinliyorum · bitirmek için dokunun',rules:"\n\nDİL: Misafir Türkçe konuşmayı seçti. Yalnızca Türkçe dinle ve yalnızca Türkçe cevap ver."},
+                en:{b:'Speak English',wait:'Connecting…',quiet:'Connecting, please stay quiet. The microphone also picks up background voices, so please do not speak until the connection is ready.',live:'Listening · tap to end',rules:"\n\nDİL: Misafir İngilizce konuşmayı seçti. Yalnızca İngilizce dinle ve yalnızca İngilizce cevap ver; arşivdeki Türkçe bilgileri doğal bir İngilizceyle anlat, yer adlarını (Kızlarağası Hanı gibi) olduğu gibi söyle."}};
   const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
   let V=null;
   function vset(st,key){
    const row=$('vrow');if(!row)return;row.dataset.s=st;const cl=V&&V.lang;
+   if(V){if(st==='wait'&&!V.note){V.note=add('sys',VL[cl].quiet)}else if(st!=='wait'&&V.note){try{V.note.parentNode.remove()}catch(e){}V.note=null}}
    [['tr','vb'],['en','vben']].forEach(([l,id])=>{const b=$(id);b.dataset.s=(st==='idle'||l===cl)?st:'idle';b.classList.toggle('off',st!=='idle'&&l!==cl);
     const act=(st!=='idle'&&l===cl);const t=act?VL[l][key||'wait']:VL[l].b;
     b.innerHTML=(act&&st==='live'?'<i class="pulse"></i>':MIC)+'<span'+(l==='en'?' lang="en"':'')+'>'+t+'</span>'})
@@ -860,6 +861,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
   function vstop(note){
    if(!V){return}
    const v=V;V=null;clearTimeout(v.timer);
+   try{v.note&&v.note.parentNode&&v.note.parentNode.remove()}catch(e){}
    try{v.dc&&v.dc.close()}catch(e){} try{v.pc&&v.pc.close()}catch(e){}
    try{v.stream&&v.stream.getTracks().forEach(t=>t.stop())}catch(e){}
    try{v.audio&&(v.audio.srcObject=null)}catch(e){}
