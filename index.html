@@ -846,10 +846,16 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
   /* sesli sohbet (ElevenLabs Agents) */
   const EL_AGENT='agent_6501ma0542bhes3rrqytwh28nhyy';
   const EL_SDK='https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.43.0/dist/lib.iife.js';
-  /* ses havuzu: eski, belgesel tonlu 5 Türkçe ses; her sohbette rastgele biri */
-  const EL_POOL=['gyGAenKnGVBb5nmOiYNE','1rGGxWNO6eG37J4Pvfez','NfwpYOwqfa8jUYy3FlQ8','GTWM0FcClHkSadyfGWIg','exRx32NL158PW5v9XGp1'];
-  const EL_FIXED={'balikli-kadin-heykeli':'3TVN4XRI2DCgooGeRXCC'};
-  function elVoice(id){return EL_FIXED[id]||EL_POOL[Math.floor(Math.random()*EL_POOL.length)]}
+  /* ses havuzu: Türkçe belgesel/anlatıcı sesler. Han ve camiler yalnızca erkek, Balıklı Kadın yalnızca kadın, diğerleri hepsinden rastgele */
+  const EL_MALE=['mF7tIc9VLrznhGooGjaT','5nr6ATQepuidiLb6OT3B','75SIZa3vvET95PHhf1yD'];
+  const EL_FEM=['5Sv4oz4UmgctrUXTqWne'];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  function elVoice(id){
+   const t=(SITES[id]&&SITES[id].tur)||'';
+   if(id==='balikli-kadin-heykeli')return pick(EL_FEM);
+   if(t==='han'||t==='cami'||/camii$/.test(id))return pick(EL_MALE);
+   return pick(EL_MALE.concat(EL_FEM));
+  }
   let elP=null;
   function elLoad(){
    if(window.ElevenLabsClient&&window.ElevenLabsClient.Conversation)return Promise.resolve(window.ElevenLabsClient);
