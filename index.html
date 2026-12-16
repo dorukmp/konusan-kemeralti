@@ -630,6 +630,7 @@ function qVid(){let v=ls.get('vid','');if(!v){v=Math.random().toString(36).slice
 function qCode(){const v=qVid();let h=0;for(const c of 'KK'+v)h=(h*31+c.charCodeAt(0))%9973;return 'KK-'+v+'-'+String(h).padStart(4,'0')}
 function qPick(from){const q=qGet();const doneIds=q.done.map(d=>d.id);let pool=QPOOL.filter(x=>x.from===from&&!doneIds.includes(x.id));if(!pool.length)pool=QPOOL.filter(x=>x.from===from);return pool[Math.floor(Math.random()*pool.length)]}
 function qGive(){
+  if(!accMe()){add('bot','Ayak işleri hesabına kayıtlı olduğu için önce bir hesap açmalısın. Menüden Giriş\'e dokunup üye ol, sonra buraya dön. Sana bir iş vereyim: 10 farklı günde 10 ayak işi bitirirsen kahve kartı senin.');return}
   const q=qGet();
   if(q.active&&QBYID[q.active.id]){const a=QBYID[q.active.id];add('bot',(a.from===cur?'Görevini unutma: ':'Görev hâlâ duruyor: ')+qV(a));return}
   if(q.done.length>=QN){add('bot','Bütün ayak işlerini bitirdin, kahve kartın hazır. Anasayfada görebilirsin.');return}
@@ -638,6 +639,7 @@ function qGive(){
   add('bot','Sana bir ayak işim var. '+qV(x));qRender();
 }
 function qTurn(text){
+  if(!accMe())return '';
   const q=qGet(),a=q.active&&QBYID[q.active.id];
   if(!a)return '';
   if(a.to!==cur)return '';
@@ -657,9 +659,9 @@ function qRender(){
   const hp=$('gboxes');
   if(hp){
     hp.innerHTML=qBoxes(n);
-    const ready=n>=QN;
+    const ready=n>=QN&&!!accMe();
     $('gcount').textContent=n+' / '+QN;
-    $('gnote').textContent=ready?'Tamamladın!':(q.active?'Üzerinde bir görev var.':(qDoneToday(q)&&!qTest()?'Bugünlük görev hakkın doldu, yarın yeni iş.':'Bugün bir ayak işi alabilirsin.'));
+    $('gnote').textContent=!accMe()?'Kilitli: önce hesap açmalısın.':ready?'Tamamladın!':(q.active?'Üzerinde bir görev var.':(qDoneToday(q)&&!qTest()?'Bugünlük görev hakkın doldu, yarın yeni iş.':'Bugün bir ayak işi alabilirsin.'));
     $('gcard').style.display=ready?'block':'none';
     if(ready)$('gcode').textContent=qCode();
   }
@@ -1019,7 +1021,7 @@ const I18N={
 "OpenAI hesabında bakiye ya da kota sorunu görünüyor.":"There seems to be a balance or quota problem on the OpenAI account.",
 "Bütün ayak işlerini bitirdin, kahve kartın hazır. Anasayfada görebilirsin.":"You have finished every errand and your coffee card is ready. You can see it on the home page.",
 "Bugünlük ayak işin tamam, ellerine sağlık. Yarın yeni bir iş verir, kahve kartına bir adım daha yaklaşırsın.":"That is today's errand done, well done. Come back tomorrow for a new one and get one step closer to the coffee card.",
-"Tamamladın!":"Done!","Üzerinde bir görev var.":"You have an errand in progress.","Bugünlük görev hakkın doldu, yarın yeni iş.":"Today's errand is used up, a new one tomorrow.","Bugün bir ayak işi alabilirsin.":"You can take an errand today.",
+"Ayak işleri hesabına kayıtlı olduğu için önce bir hesap açmalısın. Menüden Giriş'e dokunup üye ol, sonra buraya dön. Sana bir iş vereyim: 10 farklı günde 10 ayak işi bitirirsen kahve kartı senin.":"Errands are saved to your account, so you need to create an account first. Tap Sign in in the menu and sign up, then come back. I will give you an errand: finish 10 errands on 10 different days and the coffee card is yours.","Kilitli: önce hesap açmalısın.":"Locked: create an account first.","Tamamladın!":"Done!","Üzerinde bir görev var.":"You have an errand in progress.","Bugünlük görev hakkın doldu, yarın yeni iş.":"Today's errand is used up, a new one tomorrow.","Bugün bir ayak işi alabilirsin.":"You can take an errand today.",
 "Görevler sıfırlandı ✓":"Errands reset ✓","E-posta ya da şifre hatalı.":"Wrong email or password.","Bu e-posta zaten kayıtlı. Giriş yapmayı dene.":"This email is already registered. Try signing in.","Şifre en az 6 karakter olmalı.":"The password must be at least 6 characters.",
 "Giriş yap ":"Sign in","Giriş yaparsan ilerlemen hesabına kaydolur.":"If you sign in, your progress is saved to your account.",
 "han":"inn","cami":"mosque","heykel":"statue","sahne":"stage","şadırvan":"fountain","sebil":"fountain house","sinagog":"synagogue","Dönem":"Period","Nerede":"Where",
