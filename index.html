@@ -287,6 +287,9 @@ body[data-r=s] #bar{display:none}
 .h2-clk{cursor:pointer;pointer-events:auto}
 @media(max-width:900px){.h2-clk{display:block;writing-mode:horizontal-tb;top:auto;bottom:10px;right:14px;font-size:12px;letter-spacing:.16em;color:#fff;opacity:.55}}
 html,body,*{touch-action:manipulation}
+
+.h2-snd{right:78px}.hero2.open .h2-snd{display:grid}
+@media(max-width:900px){.h2-snd{top:calc(var(--tb) + 12px)}}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20width%3D%27256%27%20height%3D%27256%27%20rx%3D%2752%27%20fill%3D%27%23F0222C%27/%3E%3Cpath%20fill%3D%27%23F8EEE8%27%20fill-rule%3D%27evenodd%27%20transform%3D%27translate%2849%2031%29%20scale%28.9%29%20translate%28-40%20-16%29%27%20d%3D%27M40%20104A88%2088%200%200%201%20216%20104L216%20184L152%20184L104%20232L112%20184L40%20184Z%20M92%20155L92%2098A36%2036%200%200%201%20164%2098L164%20155Z%27/%3E%3C/svg%3E">
 </head>
@@ -302,7 +305,7 @@ html,body,*{touch-action:manipulation}
 <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
 <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M5 5l2.5 2.5M16.5 16.5L19 19M5 19l2.5-2.5M16.5 7.5L19 5"/></symbol>
 <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
-<symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="ic-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.500 0 6M18.500 6.500c3 3 3 8 0 11"/></symbol><symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></symbol><symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 </defs></svg>
 <nav id="bar" aria-label="Ana menü">
   <a href="#/" class="b-logo" aria-label="Konuşan Kemeraltı, anasayfa"><svg class="b-mk" viewBox="40 16 176 216" aria-hidden="true"><path fill-rule="evenodd" d="M40 104A88 88 0 0 1 216 104L216 184L152 184L104 232L112 184L40 184Z M92 155L92 98A36 36 0 0 1 164 98L164 155Z"/></svg></a>
@@ -337,6 +340,7 @@ html,body,*{touch-action:manipulation}
   <div class="tl tl-M" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</div></div>
   <div class="tl tl-R" aria-hidden="true"><div class="ht">Kemeraltı'nı <span>asıl</span> sahiplerinden <br>dinlemeye hazır mısın?</div></div>
   <button type="button" id="h2play" class="h2-play" onclick="heroOpen()" aria-label="Videoyu oynat"><svg class="ic"><use href="#ic-play"/></svg><span>Oynat</span></button>
+  <button type="button" id="h2snd" class="h2-x h2-snd" onclick="heroSound()" aria-label="Sesi aç / kapat" aria-pressed="true"><svg class="ic"><use id="h2sndu" href="#ic-snd"/></svg></button>
   <button type="button" id="h2x" class="h2-x" onclick="heroClose()" aria-label="Videoyu kapat"><svg class="ic"><use href="#ic-close"/></svg></button>
   <time id="clk" class="h2-clk"></time>
 </section></div>
@@ -821,8 +825,10 @@ function barToggle(){menuSet(!$('mnu').classList.contains('on'))}
 function barClose(instant){const m=$('mnu');if(m&&m.classList.contains('on'))menuSet(false,instant)}
 (function(){const same=h=>{const n=x=>(x||'#/').replace(/^#\/?/,'');return n(h)===n(location.hash)};
  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#mnu a[href^="#"],#bar a[href^="#"]');if(a&&same(a.getAttribute('href'))){e.preventDefault();barClose()}})})();
-function heroOpen(){window._hset&&window._hset(1,true)}
-function heroClose(){window._hset&&window._hset(0,false,true)}
+function heroSnd(on){const v=document.getElementById('hv');if(!v)return;v.muted=!on;if(on){v.volume=.8;try{v.play()}catch(e){}}const u=document.getElementById('h2sndu'),b=document.getElementById('h2snd');if(u)u.setAttribute('href',on?'#ic-snd':'#ic-mute');if(b)b.setAttribute('aria-pressed',on?'true':'false')}
+function heroSound(){const v=document.getElementById('hv');heroSnd(!!(v&&v.muted))}
+function heroOpen(){heroSnd(true);window._hset&&window._hset(1,true)}
+function heroClose(){heroSnd(false);window._hset&&window._hset(0,false,true)}
 addEventListener('keydown',e=>{if(e.key==='Escape'){heroClose();barClose()}});
 function clk(){const e=$('clk');if(e)e.textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).format(new Date())+' İZMİR'}
 clk();setInterval(clk,20000);
@@ -864,7 +870,7 @@ clk();setInterval(clk,20000);
   }
   function kick(){if(!raf)raf=requestAnimationFrame(tick)}
   window._hset=function(t,fast,user){ot=t;fastF=!!fast;if(t){clicked=true}else{clicked=false;if(user){window._hlock=true;if(scrollY>40)scrollTo({top:0,behavior:'smooth'})}}kick()};
-  window._hreset=function(){ot=o=o1=0;clicked=false;window._hlock=false;h.classList.remove('open','opening');vars()};
+  window._hreset=function(){heroSnd(false);ot=o=o1=0;clicked=false;window._hlock=false;h.classList.remove('open','opening');vars()};
   function smooth(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
   /* masaüstü: fare */
   h.addEventListener('pointermove',e=>{
@@ -1052,9 +1058,11 @@ if(v>=1&&!done){done=true;setTimeout(function(){ld.classList.add('out');document
 if(!done)requestAnimationFrame(frame)}
 requestAnimationFrame(frame)})();
 
+document.addEventListener('visibilitychange',()=>{if(document.hidden)heroSnd(false)});
+
 /* ===== TR / EN ===== */
 const I18N={
-"Anasayfa":"Home","Nasıl çalışır":"How it works","Nasıl çalışır?":"How it works","Ayak işleri":"Errands","Mahalleli":"Neighbours","Giriş":"Sign in","Profil":"Profile","1 dakikada öğren":"Learn it in a minute","Yükleniyor":"Loading",
+"Anasayfa":"Home","Nasıl çalışır":"How it works","Nasıl çalışır?":"How it works","Ayak işleri":"Errands","Mahalleli":"Neighbours","Giriş":"Sign in","Profil":"Profile","Sesi aç / kapat":"Sound on / off","1 dakikada öğren":"Learn it in a minute","Yükleniyor":"Loading",
 "Hanlar, heykeller, sahneler.":"Inns, statues, stages.","Hanlar, heykeller, sahneler. Hepsinin söyleyecek sözü var.":"Inns, statues, stages. Every one of them has something to say.",
 "Kemeraltı'nı":"Hear the","asıl":"real","sahiplerinden":"owners of","dinlemeye hazır mısın?":"Kemeraltı. Ready?",
 "Oynat":"Play",
