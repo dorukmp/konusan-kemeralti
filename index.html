@@ -843,8 +843,22 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
  catch(_){w.className='m bot';w.textContent='Bağlantı kurulamadı, internetinizi kontrol edip tekrar dener misiniz?';msgs.pop()}
  $('b').disabled=false;$('t').focus()};
 
-  /* sesli sohbet (OpenAI Realtime, WebRTC) */
-  const VOICES={"kizlar-agasi-hani": "cedar", "abacioglu-hani": "ash", "balikli-kadin-heykeli": "marin", "elhamra-sahnesi": "verse", "hisar-camii": "ballad", "sadirvanalti-camii": "coral", "salepcioglu-camii": "alloy", "algazi-sinagogu": "ash", "cakaloglu-hani": "echo", "kestanepazari-camii": "coral", "ali-pasa-sadirvani": "ballad", "sinanzade-sebili": "alloy", "donertas-sebili": "verse", "mirkelamoglu-hani": "cedar", "hevra-sinagogu": "shimmer", "etz-hayim-sinagogu": "sage"};
+  /* sesli sohbet (ElevenLabs Agents) */
+  const EL_AGENT='agent_6501ma0542bhes3rrqytwh28nhyy';
+  const EL_SDK='https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.43.0/dist/lib.iife.js';
+  /* ses havuzu: eski, belgesel tonlu 5 Türkçe ses; her sohbette rastgele biri */
+  const EL_POOL=['gyGAenKnGVBb5nmOiYNE','1rGGxWNO6eG37J4Pvfez','NfwpYOwqfa8jUYy3FlQ8','GTWM0FcClHkSadyfGWIg','exRx32NL158PW5v9XGp1'];
+  const EL_FIXED={'balikli-kadin-heykeli':'3TVN4XRI2DCgooGeRXCC'};
+  function elVoice(id){return EL_FIXED[id]||EL_POOL[Math.floor(Math.random()*EL_POOL.length)]}
+  let elP=null;
+  function elLoad(){
+   if(window.ElevenLabsClient&&window.ElevenLabsClient.Conversation)return Promise.resolve(window.ElevenLabsClient);
+   if(elP)return elP;
+   elP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=EL_SDK;s.async=true;
+    s.onload=()=>window.ElevenLabsClient?ok(window.ElevenLabsClient):no(new Error('sdk yok'));
+    s.onerror=()=>{elP=null;no(new Error('sdk yüklenemedi'))};document.head.appendChild(s)});
+   return elP;
+  }
   const VOICE_RULES="\n\nSESLİ SOHBET: Şu an ziyaretçiyle sesli konuşuyorsun. Cevabın en fazla 1-2 kısa cümle olsun, konuşma diline uygun; liste, madde, rakam yığını okuma. Uzun anlatmaya girme, ziyaretçi daha fazlasını isterse devam et. Anlaşılmayan ya da gürültülü bir ses duyarsan nazikçe tekrar etmesini iste. Başka bir dile (Korece, Arapça vb.) kayma.";
   const VOICE_STYLE="\n\nSES TARZI: Gerçek bir insan gibi doğal ve sıcak konuş; kitap okur gibi ya da robot gibi değil. Günlük konuşma ritmi kullan, cümleleri kısa tut, arada küçük duraklamalar yap, vurguyu söylediğin şeye göre değiştir. Türkçeyi aksansız, doğal İstanbul Türkçesiyle söyle. Her cümleyi aynı tonda bitirme.";
   const VL={tr:{b:'Türkçe konuş',wait:'Bağlanıyor…',quiet:'Bağlanıyor, lütfen sessiz kalın. Mikrofon çevredeki sesleri de duyar; bağlantı tamamlanana kadar konuşmayın.',live:'Dinliyorum · bitirmek için dokunun',rules:"\n\nDİL: Misafir Türkçe konuşmayı seçti. Yalnızca Türkçe dinle ve yalnızca Türkçe cevap ver."},
@@ -862,55 +876,33 @@ $('f').onsubmit=async e=>{e.preventDefault();$('chips').innerHTML='';const v=$('
    if(!V){return}
    const v=V;V=null;clearTimeout(v.timer);
    try{v.note&&v.note.parentNode&&v.note.parentNode.remove()}catch(e){}
-   try{v.dc&&v.dc.close()}catch(e){} try{v.pc&&v.pc.close()}catch(e){}
-   try{v.stream&&v.stream.getTracks().forEach(t=>t.stop())}catch(e){}
-   try{v.audio&&(v.audio.srcObject=null)}catch(e){}
+   try{v.conv&&v.conv.endSession()}catch(e){}
    vset('idle');
    if(typeof note==='string'&&note){add('bot',note)}
   }
   async function vstart(lang){
    if(V){vstop();return}
    const id=cur; if(!id||!SITES[id])return;
-   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){add('bot','Bu tarayıcı sesli konuşmayı desteklemiyor, yazarak devam edebilirsiniz.');return}
-   const audio=new Audio();audio.autoplay=true;audio.playsInline=true;
-   try{audio.play().catch(()=>{})}catch(e){}
-   const me={audio:audio,lang:lang};V=me;
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){add('bot','Bu tarayıcı sesli konuşmayı desteklemiyor, yazarak devam edebilirsiniz.');return}
+   const me={lang:lang};V=me;
    vset('wait','wait');
    try{
-    me.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    if(V!==me){me.stream.getTracks().forEach(t=>t.stop());return}
-    const r=await fetch('https://konusan-kemeralti.dorukmp.workers.dev/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instructions:systemPrompt(id)+VOICE_RULES+VOICE_STYLE+VL[lang].rules,voice:VOICES[id]||'marin',lang:lang})});
-    if(!r.ok)throw new Error('session '+r.status);
-    const j=await r.json(); const ek=j.value; if(!ek)throw new Error('anahtar yok');
+    const [EL]=await Promise.all([elLoad(),navigator.mediaDevices.getUserMedia({audio:true}).then(st=>st.getTracks().forEach(t=>t.stop()))]);
     if(V!==me)return;
-    const pc=new RTCPeerConnection(); me.pc=pc;
-    pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{})};
-    me.stream.getTracks().forEach(t=>pc.addTrack(t,me.stream));
-    const dc=pc.createDataChannel('oai-events'); me.dc=dc;
-    let botBub=null;
-    dc.onopen=()=>{
-     vset('live','live');
-     dc.send(JSON.stringify({type:'session.update',session:{type:'realtime',audio:{input:{transcription:{model:'gpt-4o-mini-transcribe',language:lang}},output:{speed:0.95}}}}));
-     const ilk=hello(SITES[id].ilk_soz||'Hoş geldiniz misafir.');
-     const gi=lang==='en'?'Welcome the guest briefly in English, in your own voice, with the same meaning as this Turkish line: "'+ilk+'" Then stay quiet and listen.':'Misafiri kendi ağzından kısaca karşıla; şu cümleyi söyle: "'+ilk+'" Sonra sus ve misafiri dinle.';
-     dc.send(JSON.stringify({type:'response.create',response:{instructions:gi}}));
-     me.timer=setTimeout(()=>vstop(lang==='en'?'The voice chat time is up. You can keep typing or tap again.':'Sesli sohbet süresi doldu; yazarak ya da yeniden dokunarak devam edebilirsiniz.'),240000);
-    };
-    dc.onmessage=e=>{
-     let ev;try{ev=JSON.parse(e.data)}catch(x){return}
-     const t=ev.type||'';
-     if(t==='conversation.item.input_audio_transcription.completed'){const x=(ev.transcript||'').trim();if(x)add('me',x)}
-     else if(t==='response.created'){botBub=null}
-     else if(/^response\.(output_)?audio_transcript\.delta$/.test(t)){if(!botBub)botBub=add('bot','');botBub.textContent+=ev.delta||'';$('log').scrollTop=1e9}
-     else if(/^response\.(output_)?audio_transcript\.done$/.test(t)){if(!botBub&&ev.transcript)add('bot',ev.transcript);botBub=null}
-     else if(t==='error'){console.warn(ev)}
-    };
-    dc.onclose=()=>{if(V===me)vstop('Sesli bağlantı koptu. Yeniden dokunabilir ya da yazarak devam edebilirsiniz.')};
-    pc.onconnectionstatechange=()=>{if(V===me&&(pc.connectionState==='failed'||pc.connectionState==='disconnected'))vstop('Sesli bağlantı koptu. Yeniden dokunabilir ya da yazarak devam edebilirsiniz.')};
-    const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
-    const sr=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',body:offer.sdp,headers:{'Authorization':'Bearer '+ek,'Content-Type':'application/sdp'}});
-    if(!sr.ok)throw new Error('sdp '+sr.status);
-    await pc.setRemoteDescription({type:'answer',sdp:await sr.text()});
+    const ilk=hello(SITES[id].ilk_soz||'Hoş geldiniz misafir.');
+    const first=lang==='en'?('Welcome! I am '+SITES[id].ad+'. Come in, let us talk.'):ilk;
+    const conv=await EL.Conversation.startSession({
+     agentId:EL_AGENT,connectionType:'websocket',
+     overrides:{agent:{prompt:{prompt:systemPrompt(id)+VOICE_RULES+VOICE_STYLE+VL[lang].rules},firstMessage:first,language:lang==='en'?'en':'tr'},
+      tts:{voiceId:elVoice(id)},conversation:{maxDurationSeconds:240}},
+     onConnect:()=>{if(V===me)vset('live','live')},
+     onMessage:m=>{if(V!==me)return;const x=(m.message||'').trim();if(!x)return;add((m.role==='user'||m.source==='user')?'me':'bot',x);try{$('log').scrollTop=1e9}catch(e){}},
+     onDisconnect:()=>{if(V===me)vstop(lang==='en'?'The voice chat ended. You can tap again or keep typing.':'Sesli sohbet sona erdi; yeniden dokunabilir ya da yazarak devam edebilirsiniz.')},
+     onError:e=>{console.warn(e)}
+    });
+    if(V!==me){try{conv.endSession()}catch(e){}return}
+    me.conv=conv;vset('live','live');
+    me.timer=setTimeout(()=>vstop(lang==='en'?'The voice chat time is up. You can keep typing or tap again.':'Sesli sohbet süresi doldu; yazarak ya da yeniden dokunarak devam edebilirsiniz.'),240000);
    }catch(err){
     console.warn(err);
     const denied=err&&(err.name==='NotAllowedError'||err.name==='SecurityError');
