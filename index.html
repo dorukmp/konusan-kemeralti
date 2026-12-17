@@ -700,7 +700,7 @@ const QABL={'kizlar-agasi-hani':"Kızlarağası'ndan",'abacioglu-hani':"Abacıo�
 QOLD.forEach(o=>{(QMSG[o.from]=QMSG[o.from]||[]).push({tr:o.say,en:(QEN[o.id]||{}).say||o.say,k:o.keys,ke:(QEN[o.id]||{}).keys||[],r:/bilmece/.test(o.ver)})});
 const QPOOL=[];
 Object.keys(SITES).forEach(f=>(QMSG[f]||[]).forEach((m,n)=>Object.keys(SITES).forEach(t=>{if(t===f)return;const id=f+'>'+t+'#'+n;
- QPOOL.push({id,from:f,to:t,say:m.tr,keys:m.k,ver:QDAT[t]+' git, '+(m.r?'şu bilmeceyi sor: ':'şunu ilet: ')+m.tr});
+ QPOOL.push({id,from:f,to:t,say:m.tr,keys:m.k,ver:QDAT[t]+' gidin, '+(m.r?'şu bilmeceyi sorun: ':'şunu iletin: ')+m.tr});
  QEN[id]={say:m.en,keys:m.ke,ver:'Go to '+QNEN[t]+' and '+(m.r?'ask this riddle: ':'say: ')+m.en}})));
 const QBYID=Object.fromEntries(QOLD.concat(QPOOL).map(q=>[q.id,q]));
 
@@ -776,7 +776,7 @@ function qRender(){
   if(bar){
     const a=q.active&&QBYID[q.active.id];
     const inChat=location.hash.indexOf('#/s/')===0;
-    if(a&&inChat){bar.style.display='block';$('qtxt').textContent=LANG==='en'?('Go to '+QNEN[a.to]+' and tell them: '+qS(a)):(QDAT[a.to]+' git ve şunu ilet: '+a.say)}
+    if(a&&inChat){bar.style.display='block';$('qtxt').textContent=LANG==='en'?('Go to '+QNEN[a.to]+' and tell them: '+qS(a)):(QDAT[a.to]+' gidin ve şunu iletin: '+a.say)}
     else{bar.style.display='none'}
     $('qcnt').textContent=n+' / '+QN;
   }
