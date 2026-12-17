@@ -737,13 +737,13 @@ function qVid(){let v=ls.get('vid','');if(!v){v=Math.random().toString(36).slice
 function qCode(){const v=qVid();let h=0;for(const c of 'KK'+v)h=(h*31+c.charCodeAt(0))%9973;return 'KK-'+v+'-'+String(h).padStart(4,'0')}
 function qPick(from){const q=qGet();const doneIds=q.done.map(d=>d.id);let pool=QPOOL.filter(x=>x.from===from&&!doneIds.includes(x.id));if(!pool.length)pool=QPOOL.filter(x=>x.from===from);return pool[Math.floor(Math.random()*pool.length)]}
 function qGive(x0){
-  if(!accMe()){add('bot','Ayak işleri hesabına kayıtlı olduğu için önce bir hesap açmalısın. Menüden Profil\'e dokunup üye ol, sonra buraya dön. Sana bir iş vereyim: 10 farklı günde 10 ayak işi bitirirsen kahve kartı senin.');return}
+  if(!accMe()){add('bot',LANG==='en'?'Errands are saved to your account, so please open one first. Tap Profile in the menu, sign up, then come back. Finish 10 errands on 10 different days and the coffee card is yours.':'Ayak işleri hesabınıza kayıtlı olduğu için önce bir hesap açmalısınız. Menüden Profil\'e dokunup üye olun, sonra buraya dönün. 10 farklı günde 10 ayak işi bitirirseniz kahve kartı sizin.');return}
   const q=qGet();
-  if(q.active&&QBYID[q.active.id]){const a=QBYID[q.active.id];if(a.to===cur){add('bot','Önce elindeki işi bitirelim: bana kimden ne haber getirdin?');return}add('bot',(a.from===cur?'Görevini unutma: ':'Görev hâlâ duruyor: ')+qV(a));return}
-  if(q.done.length>=QN){add('bot','Bütün ayak işlerini bitirdin, kahve kartın hazır. Anasayfada görebilirsin.');return}
-  if(qDoneToday(q)&&!qTest()){add('bot','Bugünlük ayak işin tamam, ellerine sağlık. Yarın yeni bir iş verir, kahve kartına bir adım daha yaklaşırsın.');return}
-  const x=x0||qPick(cur);if(!x){add('bot','Bende senin için bir ayak işi yok ama komşularıma uğrayabilirsiniz.');return}q.active={id:x.id,day:qDay()};ls.set('quest',q);
-  add('bot','Sana bir ayak işim var. '+qV(x));qRender();
+  if(q.active&&QBYID[q.active.id]){const a=QBYID[q.active.id];if(a.to===cur){add('bot',LANG==='en'?'Let us finish the errand in your hands first: whose news have you brought me?':'Önce elinizdeki işi bitirelim: bana kimden ne haber getirdiniz?');return}add('bot',(LANG==='en'?(a.from===cur?'Do not forget your errand: ':'Your errand is still waiting: '):(a.from===cur?'Görevinizi unutmayın: ':'Göreviniz hâlâ duruyor: '))+qV(a));return}
+  if(q.done.length>=QN){add('bot',LANG==='en'?'You have finished all the errands, your coffee card is ready. You can see it on the home page.':'Bütün ayak işlerini bitirdiniz, kahve kartınız hazır. Anasayfada görebilirsiniz.');return}
+  if(qDoneToday(q)&&!qTest()){add('bot',LANG==='en'?'Your errand for today is done, well done. Come back tomorrow for a new one and one more step to your coffee card.':'Bugünlük ayak işiniz tamam, ellerinize sağlık. Yarın yeni bir iş veririm, kahve kartınıza bir adım daha yaklaşırsınız.');return}
+  const x=x0||qPick(cur);if(!x){add('bot',LANG==='en'?'I have no errand for you, but do visit my neighbours.':'Bende size verecek bir ayak işi yok ama komşularıma uğrayabilirsiniz.');return}q.active={id:x.id,day:qDay()};ls.set('quest',q);
+  add('bot',(LANG==='en'?'I have an errand for you. ':'Size bir ayak işim var. ')+qV(x));qRender();
 }
 function qTurn(text){
   if(!accMe())return '';
@@ -755,7 +755,7 @@ function qTurn(text){
     const bugunVar=qDoneToday(q)&&!qTest();
     if(!bugunVar){q.done.push({id:a.id,day:qDay()})}
     q.active=null;ls.set('quest',q);
-    setTimeout(()=>{add('sys','✓ Ayak işi tamam · '+Math.min(q.done.length,QN)+' / '+QN+(bugunVar?' (bugün zaten bir iş saydı)':''));qRender()},400);
+    setTimeout(()=>{add('sys',(LANG==='en'?'✓ Errand done · ':'✓ Ayak işi tamam · ')+Math.min(q.done.length,QN)+' / '+QN+(bugunVar?(LANG==='en'?' (today already counted one)':' (bugün zaten bir iş saydı)'):''));qRender()},400);
     return '\n\nGÖREV TESLİMİ (en önemli, bu mesaj için): Ziyaretçi '+fr+" getirdiği sözü sana doğru iletti. Söz şuydu: \""+qS(a)+"\" Bunu kısaca, kendi karakterinle karşıla, sözün içeriğine tepki ver ve ona 'görevini tamamladın' de. Sonra onu bir sonraki yere merakla yönlendir. 3 kısa cümleyi geçme.";
   }
   return '\n\nGÖREV BEKLEMESİ: Ziyaretçi sana '+fr+" bir söz götürüyor ama bu mesajında henüz iletmedi. Getirmesi gereken söz: \""+qS(a)+"\" Sözü ASLA kendin söyleme ve ipucu verme; sadece merakla 'bana kimden haber getirdin, bir şey mi söyleyecektin?' gibi sor. Ziyaretçi bir şey sorarsa normal cevap ver.";
