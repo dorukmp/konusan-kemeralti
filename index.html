@@ -295,6 +295,10 @@ html,body,*{touch-action:manipulation}
 #authv>#foot,#ayarv>#foot{margin:auto -1rem -6rem;width:calc(100% + 2rem)}
 @media (min-width:640px){#authv>#foot,#ayarv>#foot{margin:auto -1.5rem -6rem;width:calc(100% + 3rem)}}
 #authv>:nth-last-child(2),#ayarv>:nth-last-child(2){margin-bottom:5rem}
+#vb,#vben{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#vb[data-talk="1"],#vben[data-talk="1"]{background:#0F0F0F!important;color:#F8EEE8!important;border-color:#0F0F0F!important}
+#vb[data-s="end"],#vben[data-s="end"]{opacity:1!important}
+.vrow[data-s=live]{grid-template-columns:2fr 1fr}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20width%3D%27256%27%20height%3D%27256%27%20rx%3D%2752%27%20fill%3D%27%23F0222C%27/%3E%3Cpath%20fill%3D%27%23F8EEE8%27%20fill-rule%3D%27evenodd%27%20transform%3D%27translate%2849%2031%29%20scale%28.9%29%20translate%28-40%20-16%29%27%20d%3D%27M40%20104A88%2088%200%200%201%20216%20104L216%20184L152%20184L104%20232L112%20184L40%20184Z%20M92%20155L92%2098A36%2036%200%200%201%20164%2098L164%20155Z%27/%3E%3C/svg%3E">
 </head>
@@ -1016,8 +1020,8 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)r
   }
   const VOICE_RULES="\n\nSESLİ SOHBET: Şu an ziyaretçiyle sesli konuşuyorsun. Cevabın en fazla 1-2 kısa cümle olsun, konuşma diline uygun; liste, madde, rakam yığını okuma. Uzun anlatmaya girme, ziyaretçi daha fazlasını isterse devam et. Anlaşılmayan ya da gürültülü bir ses duyarsan nazikçe tekrar etmesini iste. Başka bir dile (Korece, Arapça vb.) kayma.";
   const VOICE_STYLE="\n\nSES TARZI: Gerçek bir insan gibi doğal ve sıcak konuş; kitap okur gibi ya da robot gibi değil. Günlük konuşma ritmi kullan, cümleleri kısa tut, arada küçük duraklamalar yap, vurguyu söylediğin şeye göre değiştir. Türkçeyi aksansız, doğal İstanbul Türkçesiyle söyle. Her cümleyi aynı tonda bitirme.";
-  const VL={tr:{b:'Türkçe konuş',wait:'Bağlanıyor…',quiet:'Bağlanıyor, lütfen sessiz kalın. Mikrofon çevredeki sesleri de duyar; bağlantı tamamlanana kadar konuşmayın.',live:'Dinliyorum · bitirmek için dokunun',rules:"\n\nDİL: Misafir Türkçe konuşmayı seçti. Yalnızca Türkçe dinle ve yalnızca Türkçe cevap ver."},
-                en:{b:'Speak English',wait:'Connecting…',quiet:'Connecting, please stay quiet. The microphone also picks up background voices, so please do not speak until the connection is ready.',live:'Listening · tap to end',rules:"\n\nDİL: Misafir İngilizce konuşmayı seçti. Yalnızca İngilizce dinle ve yalnızca İngilizce cevap ver; arşivdeki Türkçe bilgileri doğal bir İngilizceyle anlat, yer adlarını (Kızlarağası Hanı gibi) olduğu gibi söyle."}};
+  const VL={tr:{b:'Türkçe konuş',wait:'Bağlanıyor…',quiet:'Bağlanıyor. Bağlanınca konuşmak için düğmeyi basılı tutun, bırakınca size cevap veririm. Düğmeye basmadığınız sürece çevredeki sesleri duymam.',live:'Basılı tut, konuş',talk:'Konuşuyorum… bırakın',end:'Bitir',rules:"\n\nDİL: Misafir Türkçe konuşmayı seçti. Yalnızca Türkçe dinle ve yalnızca Türkçe cevap ver."},
+                en:{b:'Speak English',wait:'Connecting…',quiet:'Connecting. Once connected, hold the button while you speak and let go when you finish. I do not hear the street while the button is up.',live:'Hold to talk',talk:'Speaking… let go',end:'End',rules:"\n\nDİL: Misafir İngilizce konuşmayı seçti. Yalnızca İngilizce dinle ve yalnızca İngilizce cevap ver; arşivdeki Türkçe bilgileri doğal bir İngilizceyle anlat, yer adlarını (Kızlarağası Hanı gibi) olduğu gibi söyle."}};
   const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
   let V=null;
   function vset(st,key){
@@ -1025,6 +1029,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)r
    if(V){if(st==='wait'&&!V.note){V.note=add('sys',VL[cl].quiet)}else if(st!=='wait'&&V.note){try{V.note.parentNode.remove()}catch(e){}V.note=null}}
    [['tr','vb'],['en','vben']].forEach(([l,id])=>{const b=$(id);b.dataset.s=(st==='idle'||l===cl)?st:'idle';b.classList.toggle('off',st!=='idle'&&l!==cl);
     const act=(st!=='idle'&&l===cl);const t=act?VL[l][key||'wait']:VL[l].b;
+    if(st==='live'&&l!==cl){b.classList.remove('off');b.dataset.s='end';b.innerHTML='<span>'+VL[cl].end+'</span>';return}
     b.innerHTML=(act&&st==='live'?'<i class="pulse"></i>':MIC)+'<span'+(l==='en'?' lang="en"':'')+'>'+t+'</span>'})
   }
   function vstop(note){
@@ -1056,7 +1061,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)r
      onError:e=>{console.warn(e)}
     });
     if(V!==me){try{conv.endSession()}catch(e){}return}
-    me.conv=conv;vset('live','live');
+    me.conv=conv;try{conv.setMicMuted(true)}catch(e){}vset('live','live');
     me.timer=setTimeout(()=>vstop(lang==='en'?'The voice chat time is up. You can keep typing or tap again.':'Sesli sohbet süresi doldu; yazarak ya da yeniden dokunarak devam edebilirsiniz.'),240000);
    }catch(err){
     console.warn(err);
@@ -1067,7 +1072,17 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=$('t').value.trim();if(!v)r
   addEventListener('hashchange',()=>vstop());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)vstop()});
   window.addEventListener('pagehide',()=>vstop());
-  $('vb').onclick=()=>vstart('tr'); $('vben').onclick=()=>vstart('en'); vset('idle');
+  function vbtn(id,lang){const b=$(id);
+   b.onclick=()=>{if(V){if(V.lang===lang&&V.conv)return;vstop();return}vstart(lang)};
+   let up=null;
+   const down=e=>{if(!V||V.lang!==lang||!V.conv)return;e.preventDefault&&e.preventDefault();clearTimeout(up);try{V.conv.setMicMuted(false)}catch(x){}b.dataset.talk='1';const sp=b.querySelector('span');if(sp)sp.textContent=VL[lang].talk};
+   const rel=()=>{if(b.dataset.talk!=='1')return;b.dataset.talk='';const v=V;up=setTimeout(()=>{try{v&&v.conv&&v.conv.setMicMuted(true)}catch(x){}},350);const sp=b.querySelector('span');if(sp&&V&&V.lang===lang)sp.textContent=VL[lang].live};
+   b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,rel));
+   b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&V&&V.conv&&V.lang===lang){down(e)}});
+   b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')rel()});
+   b.addEventListener('contextmenu',e=>{if(V&&V.conv)e.preventDefault()});
+  }
+  vbtn('vb','tr');vbtn('vben','en');vset('idle');
 
   function updTop(){}
 addEventListener('scroll',updTop);(function(){const pt=document.getElementById('pt'),red=false;let busy=false,again=false;
